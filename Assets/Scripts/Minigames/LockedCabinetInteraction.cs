@@ -18,7 +18,7 @@ public class LockedCabinetInteraction : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Player") && !isOpened)
+        if (other.CompareTag("Player") && !isOpened && GameManager.instance != null && !GameManager.instance.hasKey)
         {
             isPlayerNear = true;
             if (interactPromptText != null)
@@ -40,6 +40,7 @@ public class LockedCabinetInteraction : MonoBehaviour
 
     void Update()
     {
+        if (Time.timeScale == 0 || GameManager.instance == null || GameManager.instance.NightOver || GameManager.instance.isEscapeStart) return;
         if (isPlayerNear && !isOpened && Input.GetKeyDown(KeyCode.E))
         {
             bool hasPliers = false;
@@ -54,6 +55,13 @@ public class LockedCabinetInteraction : MonoBehaviour
             {
                 // THÀNH CÔNG: CẮT KHÓA
                 isOpened = true;
+                if (!GameManager.instance.hasKey)
+                {
+                    GameManager.instance.hasKey = true;
+                    GameManager.instance.survival.Adjust(-3, 8);
+                    PlayerPrefs.SetInt("HasKey", 1);
+                    if (SaveManager.instance != null) SaveManager.instance.AutoSaveGameData();
+                }
 
                 // 1. Làm biến mất cái ổ khóa để báo hiệu đã cắt
                 if (lockVisual != null) lockVisual.SetActive(false);

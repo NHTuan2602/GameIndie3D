@@ -35,27 +35,21 @@ public class BedInteraction : MonoBehaviour
 
     void Update()
     {
+        var gm = GameManager.instance;
+        if (gm == null || gm.NightOver || gm.isEscapeStart || Time.timeScale == 0) return;
         if (isPlayerNear && Input.GetKeyDown(KeyCode.E) && !isSleeping)
         {
-            bool hasNotebook = false;
-            if (InventoryManager.Instance != null)
-                hasNotebook = InventoryManager.Instance.HasItem(notebookItemID);
-
-            if (hasNotebook)
+            if (EnemyPatrol.totalChasingEnemies == 0)
             {
                 isSleeping = true; // Khóa phím
                 if (interactPromptText != null) interactPromptText.gameObject.SetActive(false);
 
-                if (GameManager.instance != null)
-                {
-                    GameManager.instance.hasNotebook = true;
-                    GameManager.instance.SleepThroughNight();
-                }
+                gm.SleepThroughNight();
             }
             else
             {
                 if (interactPromptText != null)
-                    interactPromptText.text = "<color=red>Cần có Sổ tay để ghi chép trước khi ngủ!</color>";
+                    interactPromptText.text = "<color=red>Thoát khỏi lính gác trước khi ngủ!</color>";
             }
         }
     }

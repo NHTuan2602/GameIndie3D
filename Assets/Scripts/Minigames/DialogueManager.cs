@@ -113,7 +113,7 @@ public class DialogueManager : MonoBehaviour
         if (nameText != null)
         {
             // Thiết kế huy hiệu tên người nói sắc nét
-            nameText.text = $"<b><color=#FFD166>◆ {resolvedSpeaker} ◆</color></b>";
+            nameText.text = $"<b><color=#FFD166>{resolvedSpeaker}</color></b>";
         }
 
         string finalSentence = line.sentence.Replace("[PLAYER]", pName);
@@ -162,7 +162,7 @@ public class DialogueManager : MonoBehaviour
         if (continuePromptText != null)
         {
             continuePromptText.gameObject.SetActive(true);
-            continuePromptText.text = "<size=80%><color=#A8DADC>▼ Nhấn [SPACE] hoặc [CLICK] để tiếp tục</color></size>";
+            continuePromptText.text = "<size=80%><color=#A8DADC>▼ " + GameLanguage.V("Nhấn [SPACE] hoặc [CLICK] để tiếp tục","Press [SPACE] or [CLICK] to continue","Pulsa [SPACE] o haz [CLIC] para continuar")+"</color></size>";
             if (promptPulseCoroutine != null) StopCoroutine(promptPulseCoroutine);
             promptPulseCoroutine = StartCoroutine(PromptPulseRoutine());
         }

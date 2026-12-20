@@ -114,7 +114,7 @@ public class PlayerHUD : MonoBehaviour
         // Hiển thị tiền định dạng chuẩn kèm icon
         if (moneyText != null)
         {
-            moneyText.text = $"<color=#FFD166>💰 {GameManager.instance.money:N0} VNĐ</color>";
+            moneyText.text = $"<color=#FFD166>{GameManager.instance.money:N0} VNĐ</color>";
         }
 
         // Hiển thị KPI và hoa hồng với badge trạng thái đẹp mắt
@@ -128,11 +128,11 @@ public class PlayerHUD : MonoBehaviour
             string statusBadge;
             if (current >= baseKPI)
             {
-                statusBadge = "<color=#06D6A0>✔ [ĐẠT CHỈ TIÊU SINH TỒN]</color>";
+                statusBadge = "<color=#06D6A0>[ĐẠT CHỈ TIÊU SINH TỒN]</color>";
             }
             else
             {
-                statusBadge = "<color=#EF476F>⚠ [NGUY HIỂM: CẦN THÊM NẠN NHÂN]</color>";
+                statusBadge = "<color=#EF476F>! [NGUY HIỂM: CẦN THÊM NẠN NHÂN]</color>";
             }
 
             string displayTarget = (target > baseKPI) ? $"{baseKPI} (Thưởng: {target})" : $"{baseKPI}";

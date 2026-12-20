@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a601c18200c640a9a9e646b56dff8a99, type: 3}
+  m_Name: TrafficFleet
+  m_EditorClassIdentifier: 
+  cars:
+  - {fileID: 8813345777322657533, guid: 0fe01014bd89b4044b5b637a3efd1e7b, type: 3}
+  - {fileID: 8553000310583565960, guid: 50f4ee7cb96eff94498c74051e51bce8, type: 3}
+  - {fileID: 6352616002136992155, guid: b2788c42126f14248ab2fdd78705c4d0, type: 3}
+  - {fileID: 5108726340301515660, guid: 0c5c31e087b34bc41a6bde3e462a8cc5, type: 3}
+  - {fileID: 5352112619491041860, guid: aa71d9df118fc154a858babad5b1a66f, type: 3}
+  - {fileID: 2572436484073697683, guid: 6b173bd891be8ba48af7a80523514b8a, type: 3}
+  - {fileID: 7200773684679399965, guid: 1c3b6bcd6c0354a4a8e2270374fa53e7, type: 3}
+  - {fileID: 4060658808584454531, guid: d38fe25cb283cd44fbb8061c5aabeb57, type: 3}
+  - {fileID: 2790396775193447484, guid: 59c41669b882a4b4e809f08fd166972a, type: 3}
+  - {fileID: 694040745237246089, guid: 783cfae4e9db0d44fb85e9942029180d, type: 3}

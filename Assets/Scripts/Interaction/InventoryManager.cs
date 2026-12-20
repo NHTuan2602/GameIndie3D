@@ -45,6 +45,8 @@ public class InventoryManager : MonoBehaviour
 
     void Update()
     {
+        if (!isInventoryOpen && (Time.timeScale == 0 ||
+            (GameManager.instance != null && (GameManager.instance.NightOver || GameManager.instance.isEscapeStart)))) return;
         // Bấm Tab để Bật/Tắt túi đồ
         if (Input.GetKeyDown(KeyCode.Tab))
         {
@@ -63,7 +65,7 @@ public class InventoryManager : MonoBehaviour
     public void AddItem(ItemData newItem)
     {
         // Kiểm tra xem trong túi đã có món này chưa để tránh bị đúp 2 món giống nhau
-        if (!collectedItems.Contains(newItem))
+        if (newItem != null && !collectedItems.Contains(newItem))
         {
             collectedItems.Add(newItem);
             Debug.Log("<color=green>Đã bỏ vào túi: " + newItem.itemName + "</color>");

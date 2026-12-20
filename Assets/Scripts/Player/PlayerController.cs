@@ -43,6 +43,7 @@ public class PlayerController : MonoBehaviour
     private Vector2 currentDir = Vector2.zero;
     private Vector2 currentDirVelocity = Vector2.zero;
 
+    public bool Resting => isCrouching && currentDir.sqrMagnitude < .01f;
     private bool isCrouching = false;
     private bool isSprinting = false;
     private bool wantsToStand = false;
@@ -73,10 +74,13 @@ public class PlayerController : MonoBehaviour
         }
 
         if (footstepSource == null) footstepSource = GetComponent<AudioSource>();
+        if (GameManager.instance != null && GetComponent<NightSurvival>() == null)
+            gameObject.AddComponent<NightSurvival>();
     }
 
     void Update()
     {
+        if (Time.timeScale == 0f) return;
         HandleStamina();
         HandleCrouch();
         SmoothCrouchTransition();
@@ -114,7 +118,7 @@ public class PlayerController : MonoBehaviour
             SetCrouch(true);
         }
 
-        if (Input.GetKeyUp(KeyCode.LeftControl))
+        if (!Input.GetKey(KeyCode.LeftControl) && isCrouching)
         {
             wantsToStand = true;
         }
@@ -223,6 +227,7 @@ public class PlayerController : MonoBehaviour
 
             if (stepTimer >= currentInterval)
             {
+                EnemyPatrol.HearStep(transform.position, isCrouching, isSprinting);
                 if (AudioManager.instance != null && footstepSource != null)
                 {
                     AudioManager.instance.PlayFootstep(footstepSource);

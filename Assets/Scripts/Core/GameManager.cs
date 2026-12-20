@@ -3,7 +3,7 @@ using UnityEngine.SceneManagement;
 using System.Collections;
 
 public enum GamePhase { Morning, Noon, Afternoon, Night }
-public enum EndingType { None, TrueEscape, BadCredit, Arrested, RiotSurvivor, Death, Trapped }
+public enum EndingType { None, TrueEscape, BadCredit, Arrested, RiotSurvivor, Death, Trapped, Savior, Traitor, Truth, LastPromise }
 
 public class GameManager : MonoBehaviour
 {
@@ -37,7 +37,12 @@ public class GameManager : MonoBehaviour
 
     [Header("Hệ thống Lương & KPI")]
     public int currentDay = 1;
-    public int maxDays = 6;
+    public int maxDays = 5;
+    public SurvivalState survival = new SurvivalState();
+    public int ToolCount => (hasNotebook ? 1 : 0) + (hasNippers ? 1 : 0) + (hasRope ? 1 : 0) + (hasKey ? 1 : 0);
+    public bool NightOver => caughtCountThisNight >= maxCaughtBeforeReset;
+    public EndingType PlannedEnding => survival.ResolveEnding(hp, isBlackCreditActive, ToolCount,
+        NightOver, totalSuccessfulScamsAllDays >= policeArrestThreshold);
     public int attemptedScamsToday = 0;
     public int successfulScamsToday = 0;
 
@@ -86,7 +91,26 @@ public class GameManager : MonoBehaviour
     void Awake()
     {
         if (instance == null) { instance = this; DontDestroyOnLoad(gameObject); }
-        else { Destroy(gameObject); return; }
+        else
+        {
+            // Chuyển UI cảnh đêm sang GameManager đang tồn tại trước khi hủy bản sao.
+            if (caughtPanelUI != null)
+            {
+                instance.caughtPanelUI = caughtPanelUI;
+                instance.playerCamera = playerCamera;
+                if (sfxSource != null && sfxSource.gameObject == gameObject)
+                {
+                    if (instance.sfxSource == null) instance.sfxSource = instance.gameObject.AddComponent<AudioSource>();
+                    instance.sfxSource.playOnAwake = false;
+                }
+                else instance.sfxSource = sfxSource;
+                instance.shockSound = shockSound;
+                var next = caughtPanelUI.GetComponentInChildren<UnityEngine.UI.Button>(true);
+                if (next != null) next.onClick.AddListener(instance.ClickSangNgayHomSau);
+            }
+            Destroy(gameObject);
+            return;
+        }
 
         if (enableDevMode)
         {
@@ -113,7 +137,7 @@ public class GameManager : MonoBehaviour
 
     public void SyncCasinoData()
     {
-        isBlackCreditActive = PlayerPrefs.GetInt("Casino_BlackCredit", 0) == 1;
+        isBlackCreditActive = PlayerPrefs.GetInt("Casino_IsIndebted", PlayerPrefs.GetInt("Casino_BlackCredit", 0)) == 1;
         isCasinoLocked = PlayerPrefs.GetInt("Casino_Locked", 0) == 1;
     }
 
@@ -137,6 +161,7 @@ public class GameManager : MonoBehaviour
         attemptedScamsToday++;
         successfulScamsToday++;
         totalSuccessfulScamsAllDays++;
+        survival.Adjust(3, -2);
         consecutiveScamFails = 0;
 
         // ==========================================
@@ -153,6 +178,7 @@ public class GameManager : MonoBehaviour
     {
         attemptedScamsToday++;
         consecutiveScamFails++;
+        survival.Adjust(6, 5);
 
         TakeShockDamage(5); // Phạt cảnh cáo
 
@@ -178,6 +204,7 @@ public class GameManager : MonoBehaviour
         }
         else
         {
+            if (SaveManager.instance != null) SaveManager.instance.AutoSaveGameData();
             VictimSelectionManager vsm = FindFirstObjectByType<VictimSelectionManager>(FindObjectsInactive.Include);
             if (vsm != null) vsm.ShowSelectionUI(currentDay);
         }
@@ -220,6 +247,7 @@ public class GameManager : MonoBehaviour
     // ==========================================
     public void ResetDayForRetry()
     {
+        currentPhase = GamePhase.Morning;
         hp = maxHp;
         currentEnding = EndingType.None;
         attemptedScamsToday = 0;
@@ -244,6 +272,8 @@ public class GameManager : MonoBehaviour
 
     public bool OnPlayerCaught()
     {
+        if (NightOver) return true;
+        survival.Adjust(18, 12);
         catchCount++;
         caughtCountThisNight++;
         if (caughtCountThisNight >= maxCaughtBeforeReset)
@@ -251,6 +281,7 @@ public class GameManager : MonoBehaviour
             CaughtByNightGuard();
             return true;
         }
+        if (SaveManager.instance != null) SaveManager.instance.AutoSaveGameData();
         return false;
     }
 
@@ -284,9 +315,9 @@ public class GameManager : MonoBehaviour
         }
         else yield return new WaitForSeconds(2.0f);
 
+        if (caughtPanelUI == null) { ClickSangNgayHomSau(); yield break; }
         Time.timeScale = 0f;
-
-        if (caughtPanelUI != null) caughtPanelUI.SetActive(true);
+        caughtPanelUI.SetActive(true);
     }
 
     public void ClickSangNgayHomSau()
@@ -295,7 +326,7 @@ public class GameManager : MonoBehaviour
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
 
-        if (currentDay < maxDays - 1)
+        if (currentDay < maxDays)
         {
             hp += 40;
             if (hp > maxHp) hp = maxHp;
@@ -308,7 +339,8 @@ public class GameManager : MonoBehaviour
 
     public void SleepThroughNight()
     {
-        if (currentDay < maxDays - 1)
+        survival.Adjust(-18, -6);
+        if (currentDay < maxDays)
         {
             hp = Mathf.Min(maxHp, hp + 10);
         }
@@ -317,21 +349,24 @@ public class GameManager : MonoBehaviour
 
     public void AdvanceToNextDay()
     {
-        if (currentDay >= maxDays - 1)
+        if (currentDay > maxDays) return;
+        SyncCasinoData();
+        if (currentDay >= maxDays)
         {
-            currentDay = 6;
+            currentDay = maxDays + 1;
             EvaluateEndings();
             return;
         }
 
         currentDay++;
+        pendingMoneyToday = 0f;
+        catchCount = 0;
+        isEscapeStart = isRedAlert = false;
         attemptedScamsToday = 0;
         successfulScamsToday = 0;
         consecutiveScamFails = 0;
         caughtCountThisNight = 0;
         hasTalkedToNPC = false;
-
-        SyncCasinoData();
 
         if (isBlackCreditActive)
         {
@@ -343,7 +378,6 @@ public class GameManager : MonoBehaviour
             currentPhase = GamePhase.Morning;
             TransitionToPhase(GamePhase.Morning, true);
         }
-        if (SaveManager.instance != null) SaveManager.instance.AutoSaveGameData();
     }
 
     private void TriggerEndingTransition(EndingType ending)
@@ -361,36 +395,18 @@ public class GameManager : MonoBehaviour
 
     private void EvaluateEndings()
     {
-        int itemCount = (hasNotebook ? 1 : 0) + (hasNippers ? 1 : 0) + (hasRope ? 1 : 0) + (hasKey ? 1 : 0);
-        bool failedStealth = caughtCountThisNight >= maxCaughtBeforeReset;
-
-        if (hp < 20)
+        currentEnding = PlannedEnding;
+        if(SurvivalState.NeedsBike(currentEnding))
         {
-            TriggerEndingTransition(EndingType.Death);
-            return;
+            currentDay=maxDays;
+            if(RooftopCinematicManager.instance)RooftopCinematicManager.instance.Begin();
+            else
+            {
+                RooftopCinematicManager.FromLastNight=true;
+                SceneManager.LoadScene("NightStealthScene");
+            }
         }
-
-        if (isBlackCreditActive)
-        {
-            TriggerEndingTransition(EndingType.BadCredit);
-        }
-        else if (itemCount == 4 && !failedStealth)
-        {
-            currentEnding = EndingType.TrueEscape;
-            SceneManager.LoadScene("EscapeBikeScene");
-        }
-        else if (itemCount >= 3)
-        {
-            TriggerEndingTransition(EndingType.RiotSurvivor);
-        }
-        else if (totalSuccessfulScamsAllDays >= policeArrestThreshold && itemCount == 0)
-        {
-            TriggerEndingTransition(EndingType.Arrested);
-        }
-        else
-        {
-            TriggerEndingTransition(EndingType.Death);
-        }
+        else TriggerEndingTransition(currentEnding);
     }
 
     private void CheckDeath()
@@ -405,6 +421,7 @@ public class GameManager : MonoBehaviour
 
     public void TransitionToPhase(GamePhase newPhase, bool isNewDay = false)
     {
+        if (hp <= 0 || currentEnding != EndingType.None) return;
         currentPhase = newPhase;
         string sceneName = "";
 

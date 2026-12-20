@@ -28,6 +28,7 @@ public class ScamComputer : MonoBehaviour
 
     void Update()
     {
+        if(ScamMinigame.Active || ScamMinigame.ClosedFrame==Time.frameCount)return;
         if (player == null || player.playerCamera == null) return;
 
         // Nếu đang ngồi hack máy tính thì chỉ chờ bấm Escape để thoát

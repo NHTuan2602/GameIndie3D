@@ -153,22 +153,27 @@ public class TaiXiuManager : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.F1)) { TuaNhanh(warnAtGambleCount, "Dụ dỗ (Sẽ Thắng)"); }
-        if (Input.GetKeyDown(KeyCode.F2)) { TuaNhanh(trapAtGambleCount, "Sập hầm Lần 10 (Sẽ Thua)"); }
-        if (Input.GetKeyDown(KeyCode.F4))
+        if (GameManager.instance != null && GameManager.instance.enableDevMode)
         {
-            isIndebted = true; PlayerPrefs.SetInt("Casino_IsIndebted", 1);
-            if (btnCloseCasino != null) btnCloseCasino.gameObject.SetActive(false);
-            TuaNhanh(deathAtGambleCount, "Ván 15 - Bán Nội Tạng");
-        }
-
-        if (Input.GetKeyDown(KeyCode.F3))
-        {
-            gambleCount = 0; isIndebted = false; PlayerPrefs.DeleteAll();
-            if (GameManager.instance != null) GameManager.instance.isCasinoLocked = false;
-            if (btnCloseCasino != null) btnCloseCasino.gameObject.SetActive(true);
-            Debug.Log("<color=red>DEV CHEAT F3: Xóa mọi dữ liệu, mở cửa lại sòng bạc!</color>");
-            if (isBettingPhase) StartNewRound();
+            if (Input.GetKeyDown(KeyCode.F1)) { TuaNhanh(warnAtGambleCount, "Dụ dỗ (Sẽ Thắng)"); }
+            if (Input.GetKeyDown(KeyCode.F2)) { TuaNhanh(trapAtGambleCount, "Sập hầm Lần 10 (Sẽ Thua)"); }
+            if (Input.GetKeyDown(KeyCode.F4))
+            {
+                isIndebted = true; PlayerPrefs.SetInt("Casino_IsIndebted", 1);
+                if (btnCloseCasino != null) btnCloseCasino.gameObject.SetActive(false);
+                TuaNhanh(deathAtGambleCount, "Ván 15 - Bán Nội Tạng");
+            }
+            if (Input.GetKeyDown(KeyCode.F3))
+            {
+                gambleCount = 0; isIndebted = false; PlayerPrefs.DeleteKey("Casino_GambleCount");
+                PlayerPrefs.DeleteKey("Casino_Locked");
+                PlayerPrefs.DeleteKey("Casino_IsIndebted");
+                PlayerPrefs.DeleteKey("Casino_BlackCredit");
+                if (GameManager.instance != null) GameManager.instance.isCasinoLocked = false;
+                if (btnCloseCasino != null) btnCloseCasino.gameObject.SetActive(true);
+                Debug.Log("<color=red>DEV CHEAT F3: Đặt lại dữ liệu sòng bạc, mở cửa lại sòng bạc!</color>");
+                if (isBettingPhase) StartNewRound();
+            }
         }
 
         if (isBettingPhase)

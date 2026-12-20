@@ -22,6 +22,9 @@ public class CanteenManager : MonoBehaviour
 
     void Start()
     {
+        Cursor.visible = true;
+        SettingsMenu.Set(btnFinishLunch,GameLanguage.V("Ăn xong, trở lại làm việc","Finish lunch and return to work","Terminar y volver al trabajo"));
+        Cursor.lockState = CursorLockMode.None;
         // Ẩn bảng thoại lúc mới vào
         if (dialoguePanel != null) dialoguePanel.SetActive(false);
         if (btnFinishLunch != null) btnFinishLunch.gameObject.SetActive(false);
@@ -41,11 +44,9 @@ public class CanteenManager : MonoBehaviour
             audioSource.PlayOneShot(eatingSound);
         }
 
-        // 2. Chờ đúng 5 giây
-        yield return new WaitForSeconds(5f);
-
-        int day = 1;
-        if (GameManager.instance != null) day = GameManager.instance.currentDay;
+        int day=GameManager.instance ? GameManager.instance.currentDay:1;
+        if(day==1) yield return FilmPlayer.Play(FilmId.Lunch,npcText.font);
+        else yield return new WaitForSeconds(2f);
 
         // 3. NPC CHỈ XUẤT HIỆN TỪ NGÀY 1 ĐẾN NGÀY 4
         if (day < 5)
@@ -67,11 +68,11 @@ public class CanteenManager : MonoBehaviour
                 finalDialogue = "Này cậu sinh viên năm nhất... mới bị thằng bạn lừa bán lên Tam Giác Vàng đúng không? Tôi thấy nhiều đứa trẻ như cậu gục vì roi điện ở cái xưởng này rồi. Ráng nuốt miếng cơm đi mà còn sức trả tiền viện phí cho mẹ cậu.\nNghe kỹ đây: khu này vận hành theo chu kỳ <color=yellow>5 ngày đêm thanh trừng</color>. Đêm mai đợi cai ngục đổi ca, lẻn xuống <color=yellow>Tầng 1</color> tìm cuốn <color=yellow>Sổ tay</color> vẽ sơ đồ lối thoát!";
                 break;
             case 2:
-                finalDialogue = "Mắt cậu thâm quầng hết rồi, nhưng qua được ngày đầu không bị chích chết là còn hy vọng.\nĐêm nay phải mò lên <color=yellow>Tầng 2</color>. Trong kho dụng cụ cũ có <color=yellow>Kềm cắt xích</color> và cuộn <color=yellow>Dây thừng</color>. Cẩn thận ánh đèn pin tuần tra — bị bắt 3 lần trong một đêm là chúng nó lôi ra giật điện tịch thu sạch đấy!";
+                finalDialogue = "Mắt cậu thâm quầng hết rồi, nhưng qua được ngày đầu không bị chích chết là còn hy vọng.\nKho nằm trên <color=yellow>Tầng 2</color>. Nhớ lấy <color=yellow>Sổ tay</color> dưới tầng 1 trước. Kềm được chuyển tới kho vào đêm 3, dây thừng vào đêm 4. Cẩn thận ánh đèn pin tuần tra — bị bắt 3 lần trong một đêm là chúng nó lôi ra giật điện tịch thu sạch đấy!";
                 if (GameManager.instance != null) GameManager.instance.hasTalkedToNPC = true;
                 break;
             case 3:
-                finalDialogue = "Nghe tiếng còi ngoài hành lang không? Bọn quản lý đang siết chặt kiểm soát rồi. Cậu gom được Sổ tay, Kềm và Dây thừng chưa?\nMuốn mở được cổng sau để đào tẩu thì bắt buộc phải có <color=yellow>Chìa khóa</color>. Lão quản lý khóa nó trong tủ sắt ở phòng làm việc trên <color=yellow>Tầng 3</color>. Phải dùng Kềm mới phá được tủ!";
+                finalDialogue = "Nghe tiếng còi ngoài hành lang không? Bọn quản lý đang siết chặt kiểm soát rồi. Hôm nay kho đã có kềm. Dây thừng phải đợi đến mai.\nMuốn mở được cổng sau để đào tẩu thì bắt buộc phải có <color=yellow>Chìa khóa</color>. Lão quản lý khóa nó trong tủ sắt ở phòng làm việc trên <color=yellow>Tầng 3</color>. Phải dùng Kềm mới phá được tủ!";
                 break;
             case 4:
                 // PLOT TWIST: Lời từ biệt của hồn ma
@@ -88,7 +89,7 @@ public class CanteenManager : MonoBehaviour
 
         // Bắt đầu gõ chữ từ từ
         if (typingCoroutine != null) StopCoroutine(typingCoroutine);
-        typingCoroutine = StartCoroutine(TypeDialogueRoutine(finalDialogue));
+        typingCoroutine = StartCoroutine(TypeDialogueRoutine(StoryText.Advice(day,finalDialogue)));
     }
 
     // ========================================================
@@ -106,6 +107,7 @@ public class CanteenManager : MonoBehaviour
         // Vòng lặp tăng dần số lượng chữ hiện ra màn hình
         for (int i = 0; i <= totalCharacters; i++)
         {
+            if (Input.GetKeyDown(KeyCode.Space)) { npcText.maxVisibleCharacters = totalCharacters; break; }
             npcText.maxVisibleCharacters = i;
 
             // Bật âm thanh lạch cạch ở đây nếu có (Tùy chọn)
@@ -116,10 +118,49 @@ public class CanteenManager : MonoBehaviour
 
         // Chạy xong chữ rồi thì mới hiện nút cho đi làm
         yield return new WaitForSeconds(0.5f);
-        if (btnFinishLunch != null) btnFinishLunch.gameObject.SetActive(true);
+        if (btnFinishLunch != null)
+        {
+            var caption = btnFinishLunch.GetComponentInChildren<TMP_Text>(true);
+            if (caption != null) caption.text = "Đứng dậy khỏi bàn ăn";
+            btnFinishLunch.gameObject.SetActive(true);
+        }
     }
 
     public void FinishLunchAndGoToWork()
+    {
+        var gm = GameManager.instance;
+        if (gm == null) return;
+        btnFinishLunch.interactable = false;
+        if (gm.survival.Decided(gm.currentDay)) { GoToWork(); return; }
+
+        (string title, string story, string act, string leave) = gm.currentDay switch
+        {
+            1 => ("Nửa phần cơm", "Nam “Bao Cơm” kéo ghế sát lại. “Họ cũng hứa cho tớ làm thu ngân.” Cậu cầm chiếc thìa nhựa, vét mãi chiếc khay rỗng. Người quản lý đang nhìn về phía này.",
+                  "Chia cơm cho Nam", "Cất phần cơm của mình"),
+            2 => ("Cũng là tiền viện phí", "Trên tờ kê chuyển tiền, một người mẹ viết tay “Tiền mổ tim cho con, xin đừng giữ lại”. Nét chữ giống hệt chữ mẹ. Nam vừa nghe thấy tiếng chìa khóa ở cửa.",
+                  "Chép lại sổ làm bằng chứng", "Trả sổ trước khi bị phát hiện"),
+            3 => ("Chiếc ghế bỏ trống", "Nam bị bắt khi tìm đường ra ngoài. Quản lý đặt trước mặt bạn một tờ giấy. “Chỉ chỗ nó giấu chìa khóa, tao sẽ cho mày qua chốt.” Bạn biết cách mở phòng kỷ luật khi lính gác đổi ca.",
+                  "Lén thả Nam lúc đổi ca", "Khai chỗ giấu chìa khóa"),
+            4 => ("Bảy năm trước", "Sau khay cơm là tờ khai tử. Đúng khuôn mặt ông lão vừa nói chuyện với bạn. Ngày mất cách đây bảy năm, trên cổ tay trong ảnh vẫn buộc sợi chỉ đỏ. Sau lưng bạn có tiếng kéo ghế.",
+                  "Giữ tờ khai tử làm bằng chứng", "Gấp lại và cố trấn tĩnh"),
+            _ => ("Chuyến xe cuối", "Bảnh bước xuống xe, dẫn theo mười hai người mới. Một cậu đeo chiếc ba lô giống hệt bạn hôm đầu. Muốn mở cổng cho họ cần ít nhất ba món đồ. Để cùng thoát, bạn cần Nam, cả bốn món và phải tránh bị bắt lần cuối.",
+                  "Hứa mở cổng cho mọi người", "Giữ đường thoát cho mình")
+        };
+        if(GameLanguage.Index!=0)(title,story,act,leave)=StoryText.Choice(gm.currentDay);
+        string header=GameLanguage.V("CĂNG TIN    /    NGÀY","CANTEEN    /    DAY","COMEDOR    /    DÍA");
+        string stress=GameLanguage.V("CĂNG THẲNG","STRESS","ESTRÉS");
+        string suspicion=GameLanguage.V("NGHI NGỜ","SUSPICION","SOSPECHA");
+        SurvivalUI.Show(npcText.font,$"{header} 0{gm.currentDay}     •     {stress} {gm.survival.stress}     •     {suspicion} {gm.survival.suspicion}",
+            title, story, act, () => Decide(true), leave, () => Decide(false));
+    }
+
+    void Decide(bool intervene)
+    {
+        var gm = GameManager.instance;
+        if (gm.survival.Decide(gm.currentDay, intervene)) GoToWork();
+    }
+
+    void GoToWork()
     {
         // Phục hồi một chút máu khi ăn cơm
         if (GameManager.instance != null)

@@ -206,9 +206,9 @@ MonoBehaviour:
   m_fontSize: 86.3
   m_fontSizeBase: 86.3
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 86.3
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -1983,8 +1983,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 591.2, y: -347.84}
-  m_SizeDelta: {x: 308.2, y: 118.4}
+  m_AnchoredPosition: {x: 352, y: -370}
+  m_SizeDelta: {x: 520, y: 130}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &96767940
 MonoBehaviour:
@@ -4045,10 +4045,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1114060200}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 83}
+  m_SizeDelta: {x: 1560, y: 604}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &168279917
 MonoBehaviour:
@@ -4102,9 +4102,9 @@ MonoBehaviour:
   m_fontSize: 87.3
   m_fontSizeBase: 87.3
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 56
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -10160,9 +10160,9 @@ MonoBehaviour:
   m_fontSize: 54.7
   m_fontSizeBase: 54.7
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 54.7
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -14146,9 +14146,9 @@ MonoBehaviour:
   m_fontSize: 54.7
   m_fontSizeBase: 54.7
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 54.7
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -14675,8 +14675,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 41, y: -43}
-  m_SizeDelta: {x: 1833.5, y: 145.8}
+  m_AnchoredPosition: {x: 0, y: -34}
+  m_SizeDelta: {x: 1690, y: 210}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &639867130
 MonoBehaviour:
@@ -14728,9 +14728,9 @@ MonoBehaviour:
   m_fontSize: 36
   m_fontSizeBase: 36
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 40
   m_fontStyle: 0
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 256
@@ -22209,6 +22209,96 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 969742554}
   m_Mesh: {fileID: 4300000, guid: ae9812275f0412b4c9f838a2e16f8f83, type: 3}
+--- !u!1 &970997540
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 970997541}
+  - component: {fileID: 970997543}
+  - component: {fileID: 970997542}
+  m_Layer: 0
+  m_Name: Pantry
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &970997541
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 970997540}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1873407517}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &970997542
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 970997540}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 63d89ef9bc8b16344b2b5bd96e8c8969, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &970997543
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 970997540}
+  m_Mesh: {fileID: 4300000, guid: 1fdba2f9197b2b94ab6977e1d716512a, type: 2}
 --- !u!1 &973369046
 GameObject:
   m_ObjectHideFlags: 0
@@ -26149,8 +26239,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -9.1, y: 71.15}
-  m_SizeDelta: {x: 1855, y: 101.2}
+  m_AnchoredPosition: {x: 0, y: 111}
+  m_SizeDelta: {x: 1690, y: 62}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1127978853
 MonoBehaviour:
@@ -26202,9 +26292,9 @@ MonoBehaviour:
   m_fontSize: 36
   m_fontSizeBase: 36
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 42
   m_fontStyle: 0
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 256
@@ -26288,8 +26378,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -530.4, y: -347.84}
-  m_SizeDelta: {x: 308.2, y: 118.4}
+  m_AnchoredPosition: {x: -352, y: -370}
+  m_SizeDelta: {x: 520, y: 130}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1132725508
 MonoBehaviour:
@@ -34187,11 +34277,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
-  m_UiScaleMode: 0
+  m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 800, y: 600}
-  m_ScreenMatchMode: 0
+  m_ReferenceResolution: {x: 1920, y: 1080}
+  m_ScreenMatchMode: 1
   m_MatchWidthOrHeight: 0
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
@@ -41442,6 +41532,7 @@ MonoBehaviour:
   dialoguePanel: {fileID: 1999960140}
   nameText: {fileID: 1127978853}
   dialogueText: {fileID: 639867130}
+  continuePromptText: {fileID: 0}
   audioSource: {fileID: 1758569496}
   typeSound: {fileID: 8300000, guid: 87e4df454ce6c184e9c5df9de1c447db, type: 3}
   minPitch: 0.9
@@ -43389,18 +43480,39 @@ MonoBehaviour:
   crosshairController: {fileID: 0}
   phoneMessagePanel: {fileID: 0}
   outroLines:
-  - speakerName: "Th\u1eb1ng C\u1ed1t (Anh B\u1ea3nh)"
-    sentence: "\xCA [PLAYER]! M\u1ed9t th\xE1ng c\u1eafm m\u1eb7t ch\u1ea1y ca \u0111\xEAm \u1edf si\xEAu th\u1ecb nh\xECn th\u1eb1ng b\u1ea1n th\xE2n tao h\u1ed1c h\xE1c t\u1edbi m\u1ee9c n\xE0y r\u1ed3i \xE0? M\u1edbi sinh vi\xEAn n\u0103m nh\u1ea5t m\xE0 v\u1eeba g\xE1nh vi\u1ec7n ph\xED cho b\xE1c g\xE1i v\u1eeba ch\u1ecbu c\u1ea3nh \xF4ng b\u1ed1 b\u1ea1o h\xE0nh th\xEC tr\u1ee5 sao n\u1ed5i?"
-  - speakerName: "[PLAYER]"
-    sentence: "B\u1ea3nh? L\xE2u r\u1ed3i kh\xF4ng g\u1eb7p, sao nay \u0103n m\u1eb7c b\u1ea3nh bao m\xF2 v\xE0o si\xEAu th\u1ecb t\xECm tao th\u1ebf? \u0110\u1eebng x\xE1t mu\u1ed1i n\u1eefa... s\xE1ng nay b\u1ec7nh vi\u1ec7n m\u1edbi b\xE1o t\u0103ng ti\u1ec1n thu\u1ed1c cho m\u1eb9 tao."
-  - speakerName: "Th\u1eb1ng C\u1ed1t (Anh B\u1ea3nh)"
-    sentence: "Th\u1ebf tao m\u1edbi t\u1edbi k\xE9o th\u1eb1ng c\u1ed1t l\xEAn \u0111\xE2y! Tao v\u1eeba nh\u1eadn ch\xE2n qu\u1ea3n l\xFD cho t\u1eadp \u0111o\xE0n c\xF4ng ngh\u1ec7 b\xEAn kia bi\xEAn gi\u1edbi. Vi\u1ec7c nh\u1eb9 l\u01b0\u01a1ng cao \u0111\xFAng ngh\u0129a: ng\u1ed3i ph\xF2ng l\u1ea1nh g\xF5 m\xE1y t\xEDnh h\u1ed7 tr\u1ee3 kh\xE1ch, l\u01b0\u01a1ng 30 c\u1ee7 ch\u01b0a t\xEDnh th\u01b0\u1edfng!"
-  - speakerName: "[PLAYER]"
-    sentence: "Ba ch\u1ee5c tri\u1ec7u m\u1ed9t th\xE1ng c\u01a1 \xE1?! Nghe h\u01a1i \u1ea3o... Ch\u1ec9 ng\u1ed3i g\xF5 m\xE1y t\xEDnh th\xF4i m\xE0 l\u01b0\u01a1ng cao v\u1eady sao? Sao k\xE8o th\u01a1m th\u1ebf m\xE0y l\u1ea1i m\xF2 t\xECm tao?"
-  - speakerName: "Th\u1eb1ng C\u1ed1t (Anh B\u1ea3nh)"
-    sentence: "Th\u1eb1ng c\u1ed1t ch\xED thi\u1ebft bao n\u0103m tao l\u1eeba m\xE0y l\xE0m g\xEC! C\xF4ng ty \u0111ang thi\u1ebfu g\u1ea5p sinh vi\xEAn r\xE0nh m\xE1y t\xEDnh, bao \u0103n \u1edf, \u0111\xEAm nay c\xF3 xe bus \u0111\xF3n \u0111i lu\xF4n. L\xE0m v\xE0i th\xE1ng l\xE0 d\u01b0 ti\u1ec1n m\u1ed5 cho m\u1eb9 v\u1edbi d\u1ecdn ra \u1edf ri\xEAng kh\u1ecfi \xF4ng b\u1ed1 v\u0169 phu nh\xE0 m\xE0y!"
-  - speakerName: "[PLAYER]"
-    sentence: "...Ba ch\u1ee5c tri\u1ec7u. \u0110\xFAng l\xE0 l\xFAc n\xE0y m\xECnh kh\xF4ng c\xF2n \u0111\u01b0\u1eddng n\xE0o kh\xE1c \u0111\u1ec3 c\u1ee9u m\u1eb9 n\u1eefa r\u1ed3i. \u0110\u01b0\u1ee3c... n\xF3i r\xF5 h\u01a1n xem sao?"
+  - speakerName: "Th\u1EB1ng C\u1ED1t (Anh B\u1EA3nh)"
+    sentence: "\xCA [PLAYER]! M\u1ED9t th\xE1ng c\u1EAFm m\u1EB7t ch\u1EA1y ca \u0111\xEAm
+      \u1EDF si\xEAu th\u1ECB nh\xECn th\u1EB1ng b\u1EA1n th\xE2n tao h\u1ED1c h\xE1c
+      t\u1EDBi m\u1EE9c n\xE0y r\u1ED3i \xE0? M\u1EDBi sinh vi\xEAn n\u0103m nh\u1EA5t
+      m\xE0 v\u1EEBa g\xE1nh vi\u1EC7n ph\xED cho b\xE1c g\xE1i v\u1EEBa ch\u1ECBu
+      c\u1EA3nh \xF4ng b\u1ED1 b\u1EA1o h\xE0nh th\xEC tr\u1EE5 sao n\u1ED5i?"
+  - speakerName: '[PLAYER]'
+    sentence: "B\u1EA3nh? L\xE2u r\u1ED3i kh\xF4ng g\u1EB7p, sao nay \u0103n m\u1EB7c
+      b\u1EA3nh bao m\xF2 v\xE0o si\xEAu th\u1ECB t\xECm tao th\u1EBF? \u0110\u1EEBng
+      x\xE1t mu\u1ED1i n\u1EEFa... s\xE1ng nay b\u1EC7nh vi\u1EC7n m\u1EDBi b\xE1o
+      t\u0103ng ti\u1EC1n thu\u1ED1c cho m\u1EB9 tao."
+  - speakerName: "Th\u1EB1ng C\u1ED1t (Anh B\u1EA3nh)"
+    sentence: "Th\u1EBF tao m\u1EDBi t\u1EDBi k\xE9o th\u1EB1ng c\u1ED1t l\xEAn \u0111\xE2y!
+      Tao v\u1EEBa nh\u1EADn ch\xE2n qu\u1EA3n l\xFD cho t\u1EADp \u0111o\xE0n c\xF4ng
+      ngh\u1EC7 b\xEAn kia bi\xEAn gi\u1EDBi. Vi\u1EC7c nh\u1EB9 l\u01B0\u01A1ng
+      cao \u0111\xFAng ngh\u0129a: ng\u1ED3i ph\xF2ng l\u1EA1nh g\xF5 m\xE1y t\xEDnh
+      h\u1ED7 tr\u1EE3 kh\xE1ch, l\u01B0\u01A1ng 30 c\u1EE7 ch\u01B0a t\xEDnh th\u01B0\u1EDFng!"
+  - speakerName: '[PLAYER]'
+    sentence: "Ba ch\u1EE5c tri\u1EC7u m\u1ED9t th\xE1ng c\u01A1 \xE1?! Nghe h\u01A1i
+      \u1EA3o... Ch\u1EC9 ng\u1ED3i g\xF5 m\xE1y t\xEDnh th\xF4i m\xE0 l\u01B0\u01A1ng
+      cao v\u1EADy sao? Sao k\xE8o th\u01A1m th\u1EBF m\xE0y l\u1EA1i m\xF2 t\xECm
+      tao?"
+  - speakerName: "Th\u1EB1ng C\u1ED1t (Anh B\u1EA3nh)"
+    sentence: "Th\u1EB1ng c\u1ED1t ch\xED thi\u1EBFt bao n\u0103m tao l\u1EEBa m\xE0y
+      l\xE0m g\xEC! C\xF4ng ty \u0111ang thi\u1EBFu g\u1EA5p sinh vi\xEAn r\xE0nh
+      m\xE1y t\xEDnh, bao \u0103n \u1EDF, \u0111\xEAm nay c\xF3 xe bus \u0111\xF3n
+      \u0111i lu\xF4n. L\xE0m v\xE0i th\xE1ng l\xE0 d\u01B0 ti\u1EC1n m\u1ED5 cho
+      m\u1EB9 v\u1EDBi d\u1ECDn ra \u1EDF ri\xEAng kh\u1ECFi \xF4ng b\u1ED1 v\u0169
+      phu nh\xE0 m\xE0y!"
+  - speakerName: '[PLAYER]'
+    sentence: "...Ba ch\u1EE5c tri\u1EC7u. \u0110\xFAng l\xE0 l\xFAc n\xE0y m\xECnh
+      kh\xF4ng c\xF2n \u0111\u01B0\u1EDDng n\xE0o kh\xE1c \u0111\u1EC3 c\u1EE9u m\u1EB9
+      n\u1EEFa r\u1ED3i. \u0110\u01B0\u1EE3c... n\xF3i r\xF5 h\u01A1n xem sao?"
   choicePanel: {fileID: 754223984}
   agreeButton: {fileID: 2076010900}
   refuseButton: {fileID: 927441759}
@@ -44605,6 +44717,38 @@ Transform:
   - {fileID: 2013306140}
   m_Father: {fileID: 1869124946}
   m_LocalEulerAnglesHint: {x: 0, y: -90.00001, z: 0}
+--- !u!1 &1873407516
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1873407517}
+  m_Layer: 0
+  m_Name: "TGV \u2022 \u0110\u1EA1o c\u1EE5"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1873407517
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1873407516}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 970997541}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1892710453
 GameObject:
   m_ObjectHideFlags: 0
@@ -47442,7 +47586,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 250}
+  m_SizeDelta: {x: 0, y: 322}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!114 &1999960142
 MonoBehaviour:
@@ -48312,9 +48456,9 @@ MonoBehaviour:
   m_fontSize: 86.3
   m_fontSizeBase: 86.3
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 86.3
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -50794,3 +50938,4 @@ SceneRoots:
   - {fileID: 1863368119}
   - {fileID: 900807528}
   - {fileID: 3442174748329342638}
+  - {fileID: 1873407517}

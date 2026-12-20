@@ -27,7 +27,7 @@ public class FlashlightController : MonoBehaviour
     void Update()
     {
         // Kiểm tra xem người chơi có bấm phím F không
-        if (Input.GetKeyDown(toggleKey))
+        if (Time.timeScale > 0 && Input.GetKeyDown(toggleKey))
         {
             if (flashlight != null)
             {

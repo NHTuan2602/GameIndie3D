@@ -19,21 +19,45 @@ public class DynamicCamera : MonoBehaviour
     public float followSpeed = 15f;
     public float lookSpeed = 10f;
 
+    EscapeBikeController bike;
+    Camera view;
+    float fov;
+    RiderView hands;
+
+    void Start()
+    {
+        bike=target?target.GetComponent<EscapeBikeController>():null;
+        view=GetComponent<Camera>();
+        if(!bike || !view)return;
+        transform.localScale=Vector3.one;
+        fov=view.fieldOfView;
+        view.nearClipPlane=.055f;
+        hands=gameObject.AddComponent<RiderView>();
+        hands.Setup(view);
+    }
+
     void LateUpdate()
     {
-        if (target == null) return;
-
-        // 1. DI CHUYỂN: Bám theo vị trí mục tiêu cực kỳ cẩn thận
-        Vector3 targetPos = target.position + target.TransformDirection(offset);
-        transform.position = Vector3.Lerp(transform.position, targetPos, followSpeed * Time.deltaTime);
-
-        // 2. GÓC NHÌN: Liếc mắt theo hình chữ C ngược
-        Vector3 pointAhead = target.position + target.forward * lookDistance;
-
-        // Dịch điểm ngắm sang phải để đuổi theo chân trời đang bị bẻ cong
-        pointAhead.x += curveLookOffsetX;
-
-        Quaternion targetRotation = Quaternion.LookRotation(pointAhead - transform.position);
-        transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, lookSpeed * Time.deltaTime);
+        if(!target || Time.deltaTime<=0)return;
+        if(!bike || !view)
+        {
+            transform.position=Vector3.Lerp(transform.position,target.position+target.TransformDirection(offset),followSpeed*Time.deltaTime);
+            transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(target.position+target.forward*lookDistance+Vector3.right*curveLookOffsetX-transform.position),lookSpeed*Time.deltaTime);
+            return;
+        }
+        var chase=PursuitManager.instance;
+        float evade=chase?chase.Lean:0,shake=chase?chase.Hit:0;
+        bool calm=GameLanguage.ReduceMotion;
+        float roll=calm?0:-bike.Steering*3-evade*11;
+        float boost=Mathf.InverseLerp(bike.baseSpeed,bike.maxRampSpeed,bike.forwardSpeed);
+        float pitch=calm?0:bike.Pitch*.67f+3*bike.Landing+shake*Mathf.Sin(Time.time*42)*3;
+        // Match the rider's coordinates even when the camera is reparented or time is slowed.
+        Vector3 eye=offset+new Vector3(evade*(calm?.17f:.74f),-Mathf.Abs(evade)*.19f,0);
+        transform.position=target.position+target.TransformDirection(eye);
+        var gaze=target.TransformDirection(new Vector3(curveLookOffsetX*.44f,-offset.y,lookDistance-offset.z));
+        transform.rotation=Quaternion.LookRotation(gaze,target.up)*Quaternion.Euler(pitch,0,roll);
+        view.fieldOfView=Mathf.Lerp(view.fieldOfView,fov+(calm?0:boost*9f),1-Mathf.Exp(-7*Time.deltaTime));
+        hands.Pose(bike.Steering,evade,bike.Landing,boost,calm,
+            bike.forwardSpeed/Mathf.Max(1,bike.maxRampSpeed),chase?chase.ThrowPhase:0);
     }
 }

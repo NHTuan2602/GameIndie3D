@@ -1,4 +1,5 @@
 using UnityEngine;
+using static GameLanguage;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TMPro;
@@ -26,6 +27,7 @@ public class PauseMenuManager : MonoBehaviour
     public TextMeshProUGUI mouseSenseLabelText;
 
     private bool isPaused = false;
+    float beforePause=1;
     private CanvasGroup pauseCanvasGroup;
     private CanvasGroup settingsCanvasGroup;
 
@@ -53,6 +55,7 @@ public class PauseMenuManager : MonoBehaviour
 
         // Nạp dữ liệu cài đặt
         LoadSettings();
+        Localize();
 
         // Gắn hiệu ứng nảy (Juice) và phản hồi xúc giác cho toàn bộ nút menu
         UIButtonJuice.EnhanceAllButtonsIn(gameObject);
@@ -60,6 +63,8 @@ public class PauseMenuManager : MonoBehaviour
 
     void Update()
     {
+        if(SettingsMenu.Showing || SettingsMenu.ClosedFrame==Time.frameCount)return;
+        if(FilmPlayer.Running || (PursuitManager.instance && (PursuitManager.instance.Finished || PursuitManager.instance.ScriptedControls)))return;
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             if (settingsPanel != null && settingsPanel.activeSelf)
@@ -75,6 +80,9 @@ public class PauseMenuManager : MonoBehaviour
 
     public void PauseGame()
     {
+        if(isPaused)return;
+        beforePause=Time.timeScale;
+        if(PursuitManager.instance)PursuitManager.instance.ShowRoad(false);
         isPaused = true;
         if (pauseMenuPanel != null)
         {
@@ -93,7 +101,9 @@ public class PauseMenuManager : MonoBehaviour
 
     public void ResumeGame()
     {
+        if(!isPaused)return;
         isPaused = false;
+        if(PursuitManager.instance)PursuitManager.instance.ShowRoad(true);
         if (settingsPanel != null) settingsPanel.SetActive(false);
 
         if (pauseMenuPanel != null)
@@ -105,7 +115,7 @@ public class PauseMenuManager : MonoBehaviour
             }));
         }
 
-        Time.timeScale = 1f;
+        Time.timeScale = beforePause;
         AudioListener.pause = false;
 
         Cursor.visible = false;
@@ -114,11 +124,15 @@ public class PauseMenuManager : MonoBehaviour
 
     void OpenSettings()
     {
-        if (settingsPanel != null)
-        {
-            settingsPanel.SetActive(true);
-            StartCoroutine(FadeCanvasGroup(settingsCanvasGroup, 0f, 1f, 0.15f));
-        }
+        SettingsMenu.Open(btnSettings.GetComponentInChildren<TMP_Text>(true).font, Localize);
+    }
+
+    void Localize()
+    {
+        SettingsMenu.Set(btnSettings,V("CÀI ĐẶT","SETTINGS","AJUSTES"));
+        SettingsMenu.Set(btnResume,V("TIẾP TỤC","RESUME","REANUDAR"));
+        SettingsMenu.Set(btnExitToMenu,V("VỀ MENU","MAIN MENU","MENÚ PRINCIPAL"));
+        SettingsMenu.Set(btnExitDesktop,V("THOÁT GAME","QUIT GAME","SALIR DEL JUEGO"));
     }
 
     void CloseSettings()

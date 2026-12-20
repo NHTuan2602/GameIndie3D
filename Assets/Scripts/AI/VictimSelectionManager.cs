@@ -163,6 +163,9 @@ public class VictimSelectionManager : MonoBehaviour
         }
 
         cachedBossIntro = FindFirstObjectByType<BossIntroManager>(FindObjectsInactive.Include);
+        if (GameManager.instance != null && SaveManager.instance != null &&
+            GameManager.instance.currentPhase == GamePhase.Morning && GameManager.instance.attemptedScamsToday == 0)
+            SaveManager.instance.AutoSaveGameData();
         int startDay = GameManager.instance != null ? GameManager.instance.currentDay : 1;
 
         // Tránh mở đè lên bảng dằn mặt Sáng Ngày 1 của BossIntroManager
@@ -191,6 +194,7 @@ public class VictimSelectionManager : MonoBehaviour
 
     void Update()
     {
+        if(ScamMinigame.Active || ScamMinigame.ClosedFrame==Time.frameCount)return;
         if (selectionPanel == null) return;
 
         bool isActiveNow = selectionPanel.activeInHierarchy;
@@ -878,7 +882,7 @@ public class VictimSelectionManager : MonoBehaviour
 
     private string GetDifficultyBadge(VictimProfile.Difficulty diff, bool isTroll)
     {
-        if (isTroll) return "<color=#C77DFF><b>[ ⚠ NHÂN VẬT ĐẶC BIỆT ]</b></color>";
+        if (isTroll) return "<color=#C77DFF><b>[ ! NHÂN VẬT ĐẶC BIỆT ]</b></color>";
 
         switch (diff)
         {
@@ -1248,7 +1252,7 @@ public class VictimSelectionManager : MonoBehaviour
         btnEnterChatNow = CreateStyledButton("BtnEnterChatNow", lcRt,
             new Vector2(300f, 56f), new Vector2(0f, -205f),
             new Color(0.08f, 0.36f, 0.48f, 1f), new Color(0.85f, 0.68f, 0.28f, 0.9f),
-            "VÀO KỊCH BẢN NGAY", 22, out _, out _);
+            "CHỌN KÊNH LIÊN LẠC", 22, out _, out _);
         btnEnterChatNow.onClick.AddListener(LaunchMinigameForMatchedVictim);
 
         lockInView.SetActive(false);
@@ -1307,6 +1311,9 @@ public class VictimSelectionManager : MonoBehaviour
         if (gameFont != null) tmp.font = gameFont;
         tmp.text = text;
         tmp.fontSize = fontSize;
+        tmp.fontSizeMax = fontSize;
+        tmp.fontSizeMin = Mathf.Min(fontSize, 15);
+        tmp.enableAutoSizing = true;
         tmp.alignment = align;
         tmp.color = color;
         tmp.richText = true;

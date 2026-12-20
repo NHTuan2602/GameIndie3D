@@ -19,6 +19,10 @@ public class GameIntroManager : MonoBehaviour
 
     void Start()
     {
+        foreach(var panel in introElements)
+            foreach(var txt in panel.GetComponentsInChildren<TMPro.TMP_Text>(true))
+                txt.text=txt.text.Contains("NHT2602") ? GameLanguage.V("Thực hiện bởi ","Created by ","Creado por ")+"NHT2602"
+                    : GameLanguage.V("Câu chuyện và các nhân vật trong trò chơi là hư cấu.","The story and characters in this game are fictional.","La historia y los personajes de este juego son ficticios.");
         // Giấu toàn bộ UI ngay khi bắt đầu
         foreach (var element in introElements)
         {

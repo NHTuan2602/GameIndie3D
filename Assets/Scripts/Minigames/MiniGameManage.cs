@@ -39,6 +39,12 @@ public class MiniGameManager : MonoBehaviour
         if (choicePanel != null) choicePanel.SetActive(false);
         if (endingPanel != null) endingPanel.SetActive(false);
 
+        SettingsMenu.Set(agreeButton,GameLanguage.V("LÊN XE","TAKE THE BUS","SUBIR AL AUTOBÚS"));
+        SettingsMenu.Set(refuseButton,GameLanguage.V("TỪ CHỐI","REFUSE","RECHAZAR"));
+        if(choicePanel && GameLanguage.Index!=0)
+            foreach(var label in choicePanel.GetComponentsInChildren<TMP_Text>(true))
+                if(!label.GetComponentInParent<Button>())
+                    label.text=GameLanguage.V("","Bảnh promises easy money across the border. Will you take the overnight bus with him?","Bảnh promete dinero fácil al otro lado de la frontera. ¿Te vas con él en el autobús nocturno?");
         // Gắn sự kiện cho 2 nút bấm
         if (agreeButton != null) agreeButton.onClick.AddListener(OnAgreeClicked);
         if (refuseButton != null) refuseButton.onClick.AddListener(OnRefuseClicked);
@@ -80,7 +86,7 @@ public class MiniGameManager : MonoBehaviour
         // ========================================================
         if (DialogueManager.instance != null)
         {
-            DialogueManager.instance.StartDialogue(outroLines, () =>
+            DialogueManager.instance.StartDialogue(StoryText.Shift(outroLines), () =>
             {
                 if (choicePanel != null) choicePanel.SetActive(true);
 
@@ -117,21 +123,9 @@ public class MiniGameManager : MonoBehaviour
     {
         if (choicePanel != null) choicePanel.SetActive(false);
 
-        if (endingPanel != null)
-        {
-            endingPanel.SetActive(true);
-            if (endingText != null)
-                endingText.text = "Bạn đã kịp thời giữ lại lý trí và từ chối chiếc bánh vẽ 'việc nhẹ lương cao' của thằng cốt.\nCuộc sống sinh viên năm nhất vẫn còn đó những đêm chạy ca siêu thị rã rời để gom tiền viện phí cho mẹ, vẫn còn nỗi ám ảnh từ người bố vũ phu — nhưng bạn đã bảo vệ được tự do và mạng sống của chính mình.\n\n<color=#06D6A0>ENDING 1: LỰA CHỌN ĐÚNG ĐẮN!</color>";
-        }
-
-        // ĐÃ XÓA QUẢ BOM ĐẾM NGƯỢC 5 GIÂY TẮT GAME Ở ĐÂY
+        StartCoroutine(FilmPlayer.Play(FilmId.Refuse,endingText ? endingText.font:null,VeMenuChinh,QuayLaiLuaChon));
     }
 
-    // ĐÃ XÓA HÀM IEnumerator EndGameSequence() VÌ KHÔNG CÒN DÙNG NỮA
-
-    // ==========================================
-    // NÚT 1: CHƠI LẠI (QUAY LẠI ĐOẠN LỰA CHỌN)
-    // ==========================================
     public void QuayLaiLuaChon()
     {
         // 1. Tắt màn hình Ending đi

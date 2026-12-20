@@ -6,7 +6,20 @@ public class InteractableItem : MonoBehaviour
 
     public void Interact()
     {
-        string safeItemID = data.itemID.Trim().ToLower();
+        var gm = GameManager.instance;
+        if (gm == null || data == null || Time.timeScale == 0) return;
+        string safeItemID = data.itemID.Trim().ToLowerInvariant();
+        if (safeItemID == "phone")
+        {
+            if (gm.currentDay < 5 || gm.survival.phone) return;
+            gm.survival.phone = true;
+            gm.survival.Adjust(-25, 6);
+            var night = FindFirstObjectByType<NightSurvival>();
+            if (night != null) night.ShowPage(true);
+            if (SaveManager.instance != null) SaveManager.instance.AutoSaveGameData();
+            Destroy(gameObject);
+            return;
+        }
 
         // 1. Kiểm tra quyền nhặt đồ
         if (!GameManager.instance.CanCollectItems() && safeItemID != "notebook")
@@ -41,7 +54,9 @@ public class InteractableItem : MonoBehaviour
         PlayerPrefs.Save();
 
         // 3. Tống vào túi đồ UI và xóa khỏi map
-        InventoryManager.Instance.AddItem(data);
+        if (InventoryManager.Instance != null) InventoryManager.Instance.AddItem(data);
+        gm.survival.Adjust(-3, 4);
+        if (SaveManager.instance != null) SaveManager.instance.AutoSaveGameData();
         Destroy(gameObject);
     }
 }

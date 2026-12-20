@@ -23,7 +23,8 @@ public class NightActivator : MonoBehaviour
             bool alreadyHasItem = false;
 
             // Dò xem GameManager đang báo là có hay chưa
-            if (safeItemID == "notebook") alreadyHasItem = GameManager.instance.hasNotebook;
+            if (safeItemID == "phone") alreadyHasItem = GameManager.instance.survival.phone;
+            else if (safeItemID == "notebook") alreadyHasItem = GameManager.instance.hasNotebook;
             else if (safeItemID == "nippers") alreadyHasItem = GameManager.instance.hasNippers;
             else if (safeItemID == "rope") alreadyHasItem = GameManager.instance.hasRope;
             else if (safeItemID == "key") alreadyHasItem = GameManager.instance.hasKey;

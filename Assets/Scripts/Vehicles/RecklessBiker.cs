@@ -23,210 +23,101 @@ public class RecklessBiker : MonoBehaviour
 
     [Header("Hiệu ứng Tai nạn")]
     public AudioClip screamCrashSound;
-    private bool isCrashed = false;
 
-    private Vector3 crashSpinDirection;
-    private Vector3 npcSpinDirection;
-
-    private Transform player;
-    private float midPoint;
-    private float amplitude;
-    private bool isReady = false;
-
-    private bool isWeaving = false;
-    private float straightLineX;
-    private float weaveStartTime;
-    private float phaseOffset;
-
-    private bool isCatchingUp = true;
-
-    // ==========================================
-    // ĐÃ FIX: LƯU VẾT THỜI GIAN CỦA BÀI NHẠC
-    // ==========================================
-    private static float savedBgmTime = 0f;
-
-    void OnEnable()
+    Transform pole,hand;
+    bool resolved,hook;
+    float elapsed,side,exitTime,sign;
+    PursuitManager chase;
+    Vector3 exitStart;
+    Quaternion exitRotation;
+    bool won;
+    public bool InRange=>!resolved && elapsed>=.88f;
+    public void StartPass(PursuitManager race,bool useHook,float direction)
     {
-        // Khi xe xuất hiện, tiếp tục bài nhạc từ giây đã lưu
-        if (sirenSource != null && warningBeep != null)
+        chase=race;
+        hook=useHook;
+        side=direction;
+        foreach(var col in GetComponentsInChildren<Collider>())col.enabled=false;
+        foreach(var rb in GetComponentsInChildren<Rigidbody>())rb.isKinematic=true;
+        if(sirenSource && warningBeep)
         {
-            sirenSource.clip = warningBeep;
-            sirenSource.time = savedBgmTime;
+            sirenSource.clip=warningBeep;
+            sirenSource.volume=.23f;
             sirenSource.Play();
         }
-    }
-
-    void OnDisable()
-    {
-        // Khi xe chết (bị hủy), lưu lại số giây của bài nhạc
-        if (sirenSource != null)
+        var skin=npcModel?npcModel.GetComponentInChildren<SkinnedMeshRenderer>():null;
+        if(skin && skin.sharedMaterials.Length==5)
         {
-            savedBgmTime = sirenSource.time;
-        }
-    }
-
-    public void SetupLanes(float leftLaneX, float rightLaneX)
-    {
-        midPoint = (leftLaneX + rightLaneX) / 2f;
-        amplitude = Mathf.Abs(rightLaneX - leftLaneX) / 2f;
-        isReady = true;
-    }
-
-    void Start()
-    {
-        GameObject p = GameObject.FindGameObjectWithTag("Player");
-        if (p != null) player = p.transform;
-
-        if (warningIcon == null)
-        {
-            GameObject iconObj = GameObject.FindGameObjectWithTag("WarningIcon");
-            if (iconObj != null) warningIcon = iconObj.GetComponent<Image>();
-        }
-
-        if (player != null) straightLineX = player.position.x;
-        else straightLineX = midPoint;
-
-        StartCoroutine(WarningRoutine());
-
-        crashSpinDirection = new Vector3(Random.Range(300, 600), Random.Range(200, 500), Random.Range(100, 400));
-        npcSpinDirection = new Vector3(Random.Range(500, 800), Random.Range(-200, 200), Random.Range(-100, 100));
-    }
-
-    IEnumerator WarningRoutine()
-    {
-        float timer = 0;
-        bool isIconVisible = false;
-
-        while (timer < 1.5f)
-        {
-            if (isCrashed)
+            var donor=Resources.Load<GameObject>(race.Boss?"TGV/Cast/Boss":useHook?"TGV/Cast/Officer":"TGV/Cast/Banh");
+            var look=npcModel.AddComponent<BaoThuLook>();
+            look.body=skin;
+            foreach(var t in npcModel.GetComponentsInChildren<Transform>())if(t.name.EndsWith(":Head"))look.head=t;
+            if(look.head)
             {
-                if (warningIcon != null) warningIcon.enabled = false;
-                yield break;
+                skin.sharedMaterials=donor.GetComponent<BaoThuLook>().body.sharedMaterials;
+                look.Refresh();
             }
-
-            if (warningIcon != null)
-            {
-                isIconVisible = !isIconVisible;
-                warningIcon.enabled = isIconVisible;
-            }
-            yield return new WaitForSeconds(0.15f);
-            timer += 0.15f;
         }
-
-        if (warningIcon != null) warningIcon.enabled = false;
+        if(hook)
+        {
+            pole=RideArt.Pole(race.Paint,transform);
+            string name=side>0 ? ":LeftHand":":RightHand";
+            foreach(var bone in GetComponentsInChildren<Transform>())if(bone.name.EndsWith(name)){hand=bone;break;}
+        }
+        MoveTo(-race.Gap,5.4f);
     }
-
-    void Update()
+    void MoveTo(float z,float x)
     {
-        if (isCrashed)
+        var player=chase.player;
+        transform.position=new Vector3(player.transform.position.x+side*x,player.RoadY+1,player.transform.position.z+z);
+    }
+    public void Resolve(bool success)
+    {
+        if(resolved)return;
+        won=success;
+        resolved=true;
+        exitRotation=transform.rotation;
+        exitStart=transform.position-chase.player.transform.position;
+        if(sirenSource)sirenSource.Stop();
+        if(hook)sign=1-chase.WindowLeft;
+    }
+    void LateUpdate()
+    {
+        if(!chase || !chase.player || chase.Finished){Destroy(gameObject);return;}
+        float dt=Time.deltaTime;
+        if(!resolved)
         {
-            transform.Translate(Vector3.up * 5f * Time.deltaTime, Space.World);
-            transform.Translate(Vector3.back * 10f * Time.deltaTime, Space.World);
-            transform.Rotate(crashSpinDirection * Time.deltaTime);
-
-            if (npcModel != null)
-            {
-                npcModel.transform.Translate(Vector3.up * 15f * Time.deltaTime, Space.World);
-                npcModel.transform.Translate(Vector3.forward * 20f * Time.deltaTime, Space.World);
-                npcModel.transform.Translate(Vector3.right * 8f * Time.deltaTime, Space.World);
-                npcModel.transform.Rotate(npcSpinDirection * Time.deltaTime);
-            }
-            return;
-        }
-
-        if (player == null || !isReady) return;
-
-        if (isCatchingUp && transform.position.z >= player.position.z - 15f)
-        {
-            isCatchingUp = false;
-        }
-
-        float currentTargetAngle = 0f;
-
-        if (transform.position.z > player.position.z + 1.5f)
-        {
-            currentTargetAngle = wheelieAngle;
-        }
-
-        if (bikeModel != null)
-        {
-            Quaternion targetBikeRot = Quaternion.Euler(currentTargetAngle, 0, 0);
-            bikeModel.localRotation = Quaternion.Lerp(bikeModel.localRotation, targetBikeRot, Time.deltaTime * wheelieSpeed);
-        }
-
-        if (npcModel != null)
-        {
-            Quaternion targetNpcRot = Quaternion.Euler(currentTargetAngle, 0, 0);
-            npcModel.transform.localRotation = Quaternion.Lerp(npcModel.transform.localRotation, targetNpcRot, Time.deltaTime * wheelieSpeed);
-        }
-
-        transform.Translate(Vector3.forward * forwardSpeed * Time.deltaTime);
-
-        if (!isWeaving)
-        {
-            transform.position = new Vector3(straightLineX, transform.position.y, transform.position.z);
-
-            if (transform.position.z > player.position.z + 2f)
-            {
-                isWeaving = true;
-                weaveStartTime = Time.time;
-                float ratio = Mathf.Clamp((straightLineX - midPoint) / amplitude, -1f, 1f);
-                phaseOffset = Mathf.Asin(ratio);
-            }
+            elapsed+=dt;
+            float approach=Mathf.SmoothStep(0,1,elapsed/1.6f);
+            float cut=chase.Dodging ? 1-chase.WindowLeft:0;
+            float forward=hook?9.4f:14.8f;
+            MoveTo(Mathf.Lerp(-13,forward,approach)-cut*(hook?1.1f:3.5f),
+                Mathf.Lerp(5.65f,hook?4.75f:4.1f,approach)-cut*(hook?.57f:2.32f));
+            transform.rotation=Quaternion.Euler(0,-side*(hook?5:14)*Mathf.Max(0,approach-.2f),side*cut*9);
+            if(elapsed>=1.6f && !chase.Dodging)chase.Ask(this,hook,side);
         }
         else
         {
-            float timeSinceWeave = Time.time - weaveStartTime;
-            float newX = midPoint + Mathf.Sin(timeSinceWeave * weaveFrequency + phaseOffset) * amplitude;
-            transform.position = new Vector3(newX, transform.position.y, transform.position.z);
+            exitTime+=dt;
+            float f=Mathf.Clamp01(exitTime/1.25f);
+            var end=won?V3(side*8,0,-12):V3(-side*9,0,45);
+            transform.position=chase.player.transform.position+Vector3.Lerp(exitStart,end,f*f);
+            transform.rotation=Quaternion.Slerp(exitRotation,Quaternion.Euler(won?-f*31:0,side*(won?f*69:-18),side*(won?f*54:8)),Mathf.SmoothStep(0,1,f*3));
+            if(f>=1)Destroy(gameObject);
         }
-
-        if (transform.position.z > player.position.z + 250f)
+        if(pole)
         {
-            if (npcModel != null) Destroy(npcModel);
-            Destroy(gameObject);
+            float swing=resolved?Mathf.Lerp(sign,0,exitTime*3):chase.Dodging?1-chase.WindowLeft:0;
+            var handPos=hand ? hand.position:transform.position+V3(-side,2.15f,1);
+            var target=chase.player.transform.position+V3(side*(1-swing)*3.4f,3.6f,2.8f+3*(1-swing));
+            pole.position=handPos;
+            pole.rotation=Quaternion.LookRotation(target-handPos);
+            pole.localScale=V3(1,1,1.12f+swing*.54f);
         }
     }
-
-    void OnTriggerEnter(Collider other)
+    static Vector3 V3(float x,float y,float z)=>new Vector3(x,y,z);
+    void OnDestroy()
     {
-        if (isCrashed) return;
-
-        if (other.CompareTag("Player"))
-        {
-            if (BikeAudioManager.instance != null) BikeAudioManager.instance.PlayHit();
-            if (warningIcon != null) warningIcon.enabled = false;
-            PursuitManager.instance.GameOver("BỊ QUÁI XẾ LẠNG LÁCH TÔNG TRÚNG TỪ PHÍA SAU!");
-        }
-
-        if (other.CompareTag("Obstacle"))
-        {
-            if (isCatchingUp) return;
-
-            isCrashed = true;
-            if (sirenSource != null) sirenSource.Stop();
-
-            if (screamCrashSound != null && Camera.main != null)
-            {
-                GameObject audioObj = new GameObject("ScreamAudio_2D");
-                AudioSource source = audioObj.AddComponent<AudioSource>();
-                source.clip = screamCrashSound;
-                source.spatialBlend = 0f;
-                source.volume = 1f;
-                source.Play();
-                Destroy(audioObj, screamCrashSound.length + 0.1f);
-            }
-
-            Collider col = GetComponent<Collider>();
-            if (col != null) col.enabled = false;
-
-            if (npcModel != null)
-            {
-                npcModel.transform.SetParent(null);
-                Destroy(npcModel, 2.5f);
-            }
-            Destroy(gameObject, 2.5f);
-        }
+        if(pole)RideArt.Remove(pole);
     }
 }

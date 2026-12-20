@@ -41,6 +41,7 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
+        if(ScamMinigame.Active || ScamMinigame.ClosedFrame==Time.frameCount)return;
         // Tạm dừng mọi thứ nếu mở Pause Menu
         if (Time.timeScale == 0f) return;
 
@@ -117,7 +118,7 @@ public class PlayerMovement : MonoBehaviour
             if (child.CompareTag("WaterBottle") && child.gameObject.activeSelf)
             {
                 Debug.Log("Đã ấn E uống chai nước trên tay! Bắt đầu sập nguồn...");
-                Destroy(child.gameObject);
+
 
                 if (DialogueManager.instance != null && DialogueManager.instance.dialoguePanel != null)
                 {
@@ -126,8 +127,9 @@ public class PlayerMovement : MonoBehaviour
                     if (DialogueManager.instance.nameText != null) DialogueManager.instance.nameText.text = "";
                 }
 
-                BusEventManager busEvent = FindObjectOfType<BusEventManager>();
+                BusEventManager busEvent = FindFirstObjectByType<BusEventManager>();
                 if (busEvent != null) busEvent.StartBlackout();
+                else Destroy(child.gameObject);
 
                 return;
             }
@@ -147,5 +149,11 @@ public class PlayerMovement : MonoBehaviour
 
     public void LockMovementForMiniGame() { canWalk = false; canLook = true; }
     public void UnlockMovement() { canWalk = true; canLook = true; }
+    public void AlignView()
+    {
+        var q=transform.localEulerAngles;
+        yRotation=startYRotation=q.y;
+        xRotation=Mathf.DeltaAngle(0,q.x);
+    }
     public void LockAllForDialogue() { canWalk = false; canLook = false; }
 }

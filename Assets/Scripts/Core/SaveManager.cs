@@ -11,78 +11,153 @@ public class SaveManager : MonoBehaviour
         else { Destroy(gameObject); }
     }
 
-    void Update()
+    private const string SaveKey = "Saved_Run_v2";
+    private const string MorningKey = "Saved_Morning_v2";
+
+    [System.Serializable]
+    public class Progress
     {
-        // =========================================================
-        // HỆ THỐNG PHÍM TẮT BÍ MẬT ĐỂ BẠN TRÌNH BÀY KHI VẤN ĐÁP
-        // =========================================================
-        if (Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.LeftControl))
+        public int day, hp, attempts, successes, total, target, limit, fails, caught;
+        public float cash, pending, commission, difficulty;
+        public GamePhase phase;
+        public bool notebook, nippers, rope, key, talked, locked, debt;
+        public int gambles;
+        public SurvivalState survival;
+
+        public static Progress Capture(GameManager gm)
         {
-            // Bấm Ctrl + F1: Tua nhanh đến màn Đua Xe Máy Vượt Ngục (Có full đồ)
-            if (Input.GetKeyDown(KeyCode.F1)) { WarpToEscapeBike(); }
+            return new Progress {
+                day = gm.currentDay, phase = gm.currentPhase, hp = gm.hp, cash = gm.money,
+                attempts = gm.attemptedScamsToday, successes = gm.successfulScamsToday,
+                pending = gm.pendingMoneyToday, total = gm.totalSuccessfulScamsAllDays,
+                target = gm.targetKPI, limit = gm.maxAttemptsPerDay, fails = gm.consecutiveScamFails,
+                commission = gm.currentCommissionRate, difficulty = gm.typingDifficultyMultiplier,
+                caught = gm.caughtCountThisNight, talked = gm.hasTalkedToNPC,
+                notebook = gm.hasNotebook, nippers = gm.hasNippers, rope = gm.hasRope, key = gm.hasKey,
+                locked = gm.isCasinoLocked, debt = gm.isBlackCreditActive,
+                gambles = PlayerPrefs.GetInt("Casino_GambleCount", 0), survival = gm.survival
+            };
+        }
 
-            // Bấm Ctrl + F2: Tua nhanh đến Đêm Thám Thính Lén Lút (Ngày 3)
-            if (Input.GetKeyDown(KeyCode.F2)) { WarpToStealthNight(3); }
+        public void Apply(GameManager gm)
+        {
+            gm.currentDay = day;
+            gm.currentPhase = phase;
+            gm.hp = hp;
+            gm.money = cash;
+            gm.attemptedScamsToday = attempts;
+            gm.successfulScamsToday = successes;
+            gm.pendingMoneyToday = pending;
+            gm.totalSuccessfulScamsAllDays = total;
+            gm.targetKPI = target;
+            gm.maxAttemptsPerDay = limit;
+            gm.consecutiveScamFails = fails;
+            gm.currentCommissionRate = commission;
+            gm.typingDifficultyMultiplier = difficulty;
+            gm.catchCount = gm.caughtCountThisNight = caught;
+            gm.hasTalkedToNPC = talked;
+            gm.hasNotebook = notebook;
+            gm.hasNippers = nippers;
+            gm.hasRope = rope;
+            gm.hasKey = key;
+            gm.isCasinoLocked = locked;
+            gm.isBlackCreditActive = debt;
+            gm.survival = survival ?? new SurvivalState();
+            gm.currentEnding = EndingType.None;
+            gm.isRedAlert = gm.isEscapeStart = false;
+            gm.escapeProgress = 0;
+        }
 
-            // Bấm Ctrl + F3: Tua nhanh đến Giao diện Scam Máy Tính (Ngày 1)
-            if (Input.GetKeyDown(KeyCode.F3)) { WarpToScamScreen(1); }
-
-            // =========================================================
-            // MỚI: Bấm Ctrl + F4: Tua nhanh đến Mini-game Tài Xỉu
-            // =========================================================
-            if (Input.GetKeyDown(KeyCode.F4)) { WarpToTaiXiu(); }
+        public void SyncPrefs()
+        {
+            PlayerPrefs.SetInt("HasNotebook", notebook ? 1 : 0);
+            PlayerPrefs.SetInt("HasNippers", nippers ? 1 : 0);
+            PlayerPrefs.SetInt("HasRope", rope ? 1 : 0);
+            PlayerPrefs.SetInt("HasKey", key ? 1 : 0);
+            PlayerPrefs.SetInt("Casino_Locked", locked ? 1 : 0);
+            PlayerPrefs.SetInt("Casino_IsIndebted", debt ? 1 : 0);
+            PlayerPrefs.SetInt("Casino_BlackCredit", debt ? 1 : 0);
+            PlayerPrefs.SetInt("Casino_GambleCount", gambles);
         }
     }
 
-    // =========================================================
-    // TRỤC 1: TỰ ĐỘNG LƯU GAME (GỌI KHI CHUYỂN CẢNH AN TOÀN)
-    // =========================================================
-    public void AutoSaveGameData()
+    public static void NewGame(GameManager gm)
     {
-        if (GameManager.instance == null) return;
-
-        PlayerPrefs.SetInt("Saved_CurrentDay", GameManager.instance.currentDay);
-        PlayerPrefs.SetInt("Saved_CurrentPhase", (int)GameManager.instance.currentPhase);
-        PlayerPrefs.SetInt("Saved_HP", GameManager.instance.hp);
-        PlayerPrefs.SetFloat("Saved_Money", GameManager.instance.money);
-
-        // Lưu trạng thái vật phẩm
-        PlayerPrefs.SetInt("Saved_HasNotebook", GameManager.instance.hasNotebook ? 1 : 0);
-        PlayerPrefs.SetInt("Saved_HasNippers", GameManager.instance.hasNippers ? 1 : 0);
-        PlayerPrefs.SetInt("Saved_HasRope", GameManager.instance.hasRope ? 1 : 0);
-        PlayerPrefs.SetInt("Saved_HasKey", GameManager.instance.hasKey ? 1 : 0);
-
-        PlayerPrefs.SetInt("Saved_TotalScams", GameManager.instance.totalSuccessfulScamsAllDays);
-        PlayerPrefs.SetInt("Saved_HasData", 1); // Đánh dấu là đã có file lưu
+        PlayerPrefs.DeleteKey("Saved_HasData");
+        PlayerPrefs.DeleteKey(SaveKey);
+        PlayerPrefs.DeleteKey(MorningKey);
+        var fresh = new Progress {
+            day = 1, phase = GamePhase.Morning, hp = gm.maxHp, target = 2, limit = 5,
+            commission = 0.1f, difficulty = 1f, survival = new SurvivalState()
+        };
+        fresh.Apply(gm);
+        fresh.SyncPrefs();
         PlayerPrefs.Save();
-
-        Debug.Log("<color=cyan><b>[Auto-Save]</b> Game đã tự động lưu thành công tại điểm an toàn!</color>");
+        Time.timeScale = 1;
     }
 
-    public bool LoadGameData()
+    public void AutoSaveGameData()
     {
-        if (PlayerPrefs.GetInt("Saved_HasData", 0) == 0 || GameManager.instance == null) return false;
+        if(CityTour.Active)return;
+        var gm = GameManager.instance;
+        if (gm == null || gm.hp <= 0 || gm.currentDay > gm.maxDays || gm.currentEnding != EndingType.None) return;
+        string data = JsonUtility.ToJson(Progress.Capture(gm));
+        PlayerPrefs.SetString(SaveKey, data);
+        if (gm.currentPhase == GamePhase.Morning && gm.attemptedScamsToday == 0)
+            PlayerPrefs.SetString(MorningKey, data);
+        PlayerPrefs.SetInt("Saved_HasData", 1);
+        PlayerPrefs.Save();
+    }
 
-        Time.timeScale = 1f;
-        GameManager.instance.currentDay = PlayerPrefs.GetInt("Saved_CurrentDay");
-        GameManager.instance.currentPhase = (GamePhase)PlayerPrefs.GetInt("Saved_CurrentPhase");
-        GameManager.instance.hp = PlayerPrefs.GetInt("Saved_HP");
-        GameManager.instance.money = PlayerPrefs.GetFloat("Saved_Money");
+    private Progress LegacyProgress()
+    {
+        var phase = (GamePhase)PlayerPrefs.GetInt("Saved_CurrentPhase");
+        return new Progress {
+            day = PlayerPrefs.GetInt("Saved_CurrentDay", 1), phase = phase,
+            hp = PlayerPrefs.GetInt("Saved_HP", 100), cash = PlayerPrefs.GetFloat("Saved_Money"),
+            notebook = PlayerPrefs.GetInt("Saved_HasNotebook") == 1,
+            nippers = PlayerPrefs.GetInt("Saved_HasNippers") == 1,
+            rope = PlayerPrefs.GetInt("Saved_HasRope") == 1, key = PlayerPrefs.GetInt("Saved_HasKey") == 1,
+            total = PlayerPrefs.GetInt("Saved_TotalScams"), target = 2, limit = 5,
+            attempts = phase == GamePhase.Morning ? 0 : phase == GamePhase.Night ? 5 : 3,
+            commission = 0.1f, difficulty = 1f, gambles = PlayerPrefs.GetInt("Casino_GambleCount"),
+            locked = PlayerPrefs.GetInt("Casino_Locked") == 1, debt = PlayerPrefs.GetInt("Casino_IsIndebted") == 1
+        };
+    }
 
-        GameManager.instance.hasNotebook = PlayerPrefs.GetInt("Saved_HasNotebook") == 1;
-        GameManager.instance.hasNippers = PlayerPrefs.GetInt("Saved_HasNippers") == 1;
-        GameManager.instance.hasRope = PlayerPrefs.GetInt("Saved_HasRope") == 1;
-        GameManager.instance.hasKey = PlayerPrefs.GetInt("Saved_HasKey") == 1;
-
-        GameManager.instance.totalSuccessfulScamsAllDays = PlayerPrefs.GetInt("Saved_TotalScams");
-
-        GameManager.instance.TransitionToPhase(GameManager.instance.currentPhase);
+    public bool LoadGameData(bool restartDay = false)
+    {
+        var gm = GameManager.instance;
+        if (PlayerPrefs.GetInt("Saved_HasData") != 1 || gm == null) return false;
+        string key = restartDay ? MorningKey : SaveKey;
+        if (restartDay && !PlayerPrefs.HasKey(key)) return false;
+        Progress saved;
+        try
+        {
+            saved = PlayerPrefs.HasKey(key) ? JsonUtility.FromJson<Progress>(PlayerPrefs.GetString(key)) : LegacyProgress();
+        }
+        catch (System.ArgumentException) { return false; }
+        if (saved == null || saved.hp <= 0 || saved.day < 1 || saved.day > gm.maxDays ||
+            !System.Enum.IsDefined(typeof(GamePhase), saved.phase) || saved.limit < 1 ||
+            (restartDay && saved.day != gm.currentDay)) return false;
+        saved.Apply(gm);
+        saved.SyncPrefs();
+        Time.timeScale = 1;
+        gm.TransitionToPhase(gm.currentPhase);
         return true;
     }
 
-    // =========================================================
-    // TRỤC 2: CÁC CỬA SAU WARP DỮ LIỆU ĐỂ TRÌNH BÀY VẤN ĐÁP
-    // =========================================================
+    void Update()
+    {
+        if (GameManager.instance == null || !GameManager.instance.enableDevMode) return;
+        if (Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.LeftControl))
+        {
+            if (Input.GetKeyDown(KeyCode.F1)) WarpToEscapeBike();
+            if (Input.GetKeyDown(KeyCode.F2)) WarpToStealthNight(3);
+            if (Input.GetKeyDown(KeyCode.F3)) WarpToScamScreen(1);
+            if (Input.GetKeyDown(KeyCode.F4)) WarpToTaiXiu();
+        }
+    }
 
     public void WarpToEscapeBike()
     {
@@ -139,6 +214,7 @@ public class SaveManager : MonoBehaviour
     private void SetupDebugGameManager(int day, GamePhase phase, int hp, float money)
     {
         if (GameManager.instance == null) return;
+        GameManager.instance.currentEnding = EndingType.None;
         GameManager.instance.currentDay = day;
         GameManager.instance.currentPhase = phase;
         GameManager.instance.hp = hp;

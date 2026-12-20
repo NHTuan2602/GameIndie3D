@@ -42,7 +42,11 @@ public class MouseLook : MonoBehaviour
         xRotation = Mathf.Clamp(xRotation, -90f, 90f);
 
         // Áp dụng góc xoay lên/xuống cho Camera
-        transform.localRotation = Quaternion.Euler(xRotation, 0f, 0f);
+        float stress = GameManager.instance != null ? GameManager.instance.survival.stress : 0;
+        float intensity = Mathf.InverseLerp(45, 100, stress);
+        float breath = Mathf.Sin(Time.time * (1.65f + intensity * 2.5f)) * (.07f + intensity * .22f);
+        float tremor = (Mathf.PerlinNoise(Time.time * 12f, 1.7f) - .5f) * .85f * intensity;
+        transform.localRotation = Quaternion.Euler(xRotation + breath, tremor, tremor * .6f);
 
         // Áp dụng góc xoay trái/phải cho TOÀN BỘ thân nhân vật (quanh trục Y)
         playerBody.Rotate(Vector3.up * mouseX);

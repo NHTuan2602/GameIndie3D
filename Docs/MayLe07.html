@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Máy lẻ 07 · Tam Giác Vàng</title>
+<style>
+@font-face{font-family:Game;src:url("../Assets/TaiNguyenMang/Font/SVN-Determination%20Sans.ttf") format("truetype");font-display:swap}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#75e5bb;--gold:#ffd071;--bone:#fff1d8;--dim:#b0c3c6;--ink:#101b26;--red:#ff8975}
+body{margin:0;min-height:100vh;display:grid;align-items:center;background:repeating-linear-gradient(0deg,#091319 0 3px,#0b171c 3px 5px);color:var(--bone);font:16px/1.4 'Segoe UI',sans-serif}
+main{width:min(1080px,94%);min-width:0;margin:auto;padding:25px 0}
+header,.bar,footer,.timeline,.tag{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:19px}
+h1,h2,.pix,.bar,button,.tag{font-family:Game,Consolas,monospace;font-weight:400}
+h1,h2,p{margin:0}
+h1{font-size:clamp(36px,5vw,56px);line-height:1.08}
+.pix,.tag,.bar{font-size:19px;line-height:1.27}
+.over,.tag{color:var(--mint)}
+.over{letter-spacing:1px}
+.gold{color:var(--gold)}
+button{cursor:pointer;text-align:left;color:inherit;border:2px solid #425566;background:#203342;padding:9px 13px;line-height:1.25;font-size:21px}
+button:hover{border-color:var(--mint);background:#264453}
+button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:3px}
+.timeline{margin-bottom:16px;justify-content:flex-start;flex-wrap:wrap}
+.timeline>span{margin-right:6px;color:var(--dim)}
+.timeline button{font-size:19px}
+button[aria-pressed=true]{color:var(--ink);background:var(--gold);border-color:var(--gold)}
+.panel{border:2px solid #48606a;box-shadow:6px 7px #030a0e;background:var(--ink)}
+.bar{padding:12px 20px;background:#20313f;border-bottom:2px solid #425566;flex-wrap:wrap}
+.bar b{display:inline-block;background:var(--mint);width:9px;height:12px;box-shadow:13px 0 var(--gold),26px 0 var(--red);margin-right:40px}
+.body{display:grid;grid-template-columns:42% 58%}
+.scene{position:relative;background:#132a33;isolation:isolate;display:flex;flex-direction:column;justify-content:center;overflow:hidden;min-height:370px}
+.scene:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#02081418 0 2px,transparent 2px 4px)}
+.desk{width:100%;max-height:410px;display:block}
+.night{position:absolute;inset:0;background:#112c36 url("../Builds/TGV-CaTruc/Anh/05-West.png") 48% 48% / auto 205% no-repeat;image-rendering:pixelated;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:20px}
+.night:before{position:absolute;inset:0;content:"";background:#0318257a}
+.night .pix{z-index:2;background:#08151dea;padding:7px 11px}
+#beam{height:120%;width:105%;background:#ffdd8866;clip-path:polygon(42% 0,56% 0,100% 100%,0 100%);position:absolute;top:0;left:0;transform:translateX(0)}
+[hidden]{display:none!important}
+.msg{display:flex;flex-direction:column;padding:24px 28px 26px;min-height:388px;border-left:2px solid #38515c}
+.tag{margin-bottom:14px;flex-wrap:wrap}
+#name{color:var(--gold);font-size:23px}
+#line{font-size:clamp(24px,2.32vw,29px);line-height:1.23}
+#note{color:var(--dim);margin:12px 0 20px}
+#actions{display:grid;gap:9px;margin-top:auto}
+#actions button{display:flex;gap:13px;align-items:center;border-color:transparent;padding:8px 12px 8px 8px}
+#actions button:hover{border-color:var(--gold)}
+kbd{font:inherit;background:var(--gold);color:var(--ink);padding:4px 9px;min-width:36px;text-align:center}
+#signal{margin:0 0 15px;color:var(--red)}
+#signal.safe{color:var(--mint)}
+.track{height:12px;margin-top:6px;background:#304251;overflow:hidden}
+#time{background:currentColor;height:100%;transform-origin:left}
+footer{font-size:14px;color:var(--dim);margin:18px 0 0;flex-wrap:wrap}
+a{color:var(--mint);text-underline-offset:4px}
+@media(min-width:801px) and (max-height:700px){
+  main{padding:10px 0}header{margin-bottom:8px}h1{font-size:36px}
+  .timeline{margin-bottom:10px}.timeline button{padding:6px 10px}
+  .scene,.msg{min-height:300px}.desk{max-height:clamp(295px,54vh,374px)}
+  .msg{padding:16px 20px}.bar{padding:8px 15px}.tag{margin-bottom:8px}
+  #line{font-size:23px}#note{margin:8px 0 12px}#actions button{padding:5px 8px}
+  footer{margin-top:12px}
+}
+@media(min-width:801px) and (max-height:530px){
+  header .over{display:none}h1{font-size:30px}.desk{max-height:265px}
+  .scene,.msg{min-height:260px}.msg{padding:10px 16px}
+  #note{font-size:14px}.timeline button,#actions button{font-size:18px}
+}
+@media(max-width:800px){
+  main{max-width:610px;padding:16px 0}
+  .body{display:block}.scene{min-height:0;height:clamp(146px,30vh,230px)}.desk{width:auto;height:100%}
+  .msg{min-height:0;border-left:0;border-top:2px solid #38515c;padding:18px}
+  .timeline{display:grid;grid-template-columns:1fr 1fr;gap:8px}.timeline>span{grid-column:1/3}
+  .timeline button{height:100%;padding:7px 9px}
+  .over,.bar,.tag,.pix{font-size:17px}.bar{padding:10px;gap:6px}
+  #name{font-size:20px}#note{font-size:15px}.night{background-size:max(100%,53vh) auto;padding:12px}
+  .night:before{background:linear-gradient(#051823 0%,#03182550 32% 66%,#051823 100%)}.night .pix{max-width:100%}
+}
+@media(max-width:440px){.bar b{display:none}.bar{font-size:16px}header{align-items:flex-end}header .gold{max-width:105px;text-align:right}h1{font-size:34px}.timeline button{font-size:17px}#actions button{font-size:19px}}
+@media(max-width:800px) and (max-height:840px){
+  main{padding:9px 0}header,.timeline{margin-bottom:8px}.timeline{gap:5px}.timeline button{padding:5px 7px}
+  .scene{height:clamp(98px,calc(45vh - 188px),176px)}.bar{padding:7px 9px}.msg{padding:13px}
+  #line{font-size:21px}.tag{margin-bottom:7px;gap:5px}#note{font-size:14px;margin:8px 0 10px}
+  #actions button{padding:4px 6px;gap:9px}#actions{gap:5px}
+  footer{margin-top:12px}.night{padding:8px}.night .pix{padding:5px 8px}
+}
+@media(prefers-reduced-motion:reduce){#beam{display:none}}
+</style>
+<main>
+  <header>
+    <div><div class="pix over">TAM GIÁC VÀNG</div><h1>Máy lẻ 07</h1></div>
+    <div class="pix gold">BẢN THỬ Ý TƯỞNG</div>
+  </header>
+  <div class="timeline" role="group" aria-label="Lựa chọn ở căng tin">
+    <span>Trưa ngày 3, bạn đã làm gì?</span>
+    <button id="help" aria-pressed="true">Lén thả Nam lúc đổi ca</button>
+    <button id="tell" aria-pressed="false">Khai chỗ giấu chìa khóa</button>
+  </div>
+  <section class="panel">
+    <div class="bar"><span><b></b><span id="where"></span></span><span id="when" class="gold"></span></div>
+    <div class="body">
+      <div class="scene">
+        <svg class="desk" id="desk" role="img" aria-label="Điện thoại bàn cạnh hộp cơm trứng chiên" viewBox="0 0 216 184" shape-rendering="crispEdges">
+          <path fill="#10232a" d="M0 0h216v55H0z"/><path fill="#25434a" d="M0 26h216v11H0zM0 41h216v6H0z"/>
+          <path stroke="#2c4952" stroke-width="2" d="M0 98H216M0 162H216M26 55v129M187 55v129"/>
+          <path fill="#07181e" d="M38 37h112v114H38zM128 124h79v51h-79z"/>
+          <path fill="#386062" d="M35 31h110v114H35z"/>
+          <path fill="#688982" d="M35 31h110v106H35z"/>
+          <path fill="#b4c5a5" d="M35 31h110v4H35zM35 35h4v102h-4z"/>
+          <path fill="#10232a" d="M47 61h85v69H47z"/>
+          <path fill="#224044" d="M52 66h75v15H52z"/>
+          <path stroke="#73edbd" stroke-width="2" fill="none" d="M56 74h11v-3h4v6h4V69h4v9h4v-5h4v1h15"/>
+          <path stroke="#73edbd" stroke-width="2" fill="none" d="M108 70h5v7h-5zM116 70h5v4h-2v4"/>
+          <g id="keys" fill="#a4bcaa"><path id="row" d="M55 86h13v7H55zM72 86h13v7H72zM89 86h13v7H89z"/><use href="#row" y="10"/><use href="#row" y="20"/><use href="#row" y="30"/></g>
+          <path fill="#fb795d" d="M108 86h15v17h-15z"/><path fill="#ffcf6d" d="M108 107h15v16h-15z"/>
+          <path stroke="#091216" stroke-width="5" fill="none" d="M35 45H18v8h6v6h-8v6h8v6h-8v6h8v6h-8v6h8v6h-8v6h8v7h-7v16h18"/>
+          <path fill="#91492c" d="M29 32h9v-6h104v6h10v25h-8v4h-23v-5h-5V45H63v11h-5v5H35v-5h-6z"/>
+          <path fill="#e99543" d="M29 28h9v-6h104v6h10v24h-8v4h-23v-5h-5V40H63v11h-5v5H35v-5h-6z"/>
+          <path fill="#ffd16e" d="M29 28h9v-6h104v6h10v13h-7v-7H36v12h-7zM36 46h20v5H36zM123 46h20v5h-20z"/>
+          <path stroke="#72e9ba" stroke-width="3" fill="none" d="M158 30l9-7M161 38h12M158 46l9 6M21 31l-9-8M19 38H7"/>
+          <path fill="#51747a" d="M130 115h72v55h-72z"/><path fill="#bbd1bd" d="M130 115h72v49h-72z"/><path fill="#f3e6c6" d="M135 120h62v39h-62z"/>
+          <path fill="#fff9e3" d="M144 129h6v-5h16v4h7v7h4v10h-7v6h-20v-5h-9v-12h3z"/>
+          <path fill="#ef9e3a" d="M150 134h4v-4h10v4h4v9h-4v3h-10v-3h-4z"/><path fill="#ffda67" d="M152 134h10v6h-10z"/>
+          <path fill="#88ad6d" d="M181 125h11v8h-11zM184 137h9v9h-9zM179 149h11v6h-11z"/>
+          <path stroke="#b76d38" stroke-width="3" d="M125 173l79-26M126 178l81-24"/>
+        </svg>
+        <div id="night" class="night" hidden>
+          <div id="beam"></div><span class="pix gold">CAM 03 &nbsp; / &nbsp; CÁNH TÂY</span>
+          <span id="caption" class="pix"></span>
+        </div>
+      </div>
+      <div class="msg">
+        <div aria-live="polite">
+          <div class="tag"><span id="name"></span><span id="state"></span></div>
+          <h2 id="line"></h2>
+          <p id="note"></p>
+        </div>
+        <div id="signal" class="pix" hidden><span id="cue"></span><div class="track"><div id="time"></div></div></div>
+        <div id="actions"></div>
+      </div>
+    </div>
+  </section>
+  <footer><span>Chọn bằng chuột hoặc phím hiện trên nút. Bản thử không ghi vào game.</span><a href="../Builds/TGV-CaTruc/XemThu.html">Xem ảnh bản Unity hiện tại ↗</a></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const show=(id,txt)=>el(id).textContent=txt;
+let saved,answered,partner,start,frame,actions=[];
+function screen(name,status,line,note,options){
+  cancelAnimationFrame(frame);
+  el('signal').hidden=true;
+  show('name',name);show('state',status);show('line',line);show('note',note);
+  actions=options;
+  el('actions').replaceChildren(...options.map(([key,label,run])=>{
+    const b=document.createElement('button'),k=document.createElement('kbd');
+    k.textContent=key;b.append(k,label);b.onclick=run;return b;
+  }));
+}
+function call(helped){
+  saved=helped;
+  el('help').setAttribute('aria-pressed',saved);
+  el('tell').setAttribute('aria-pressed',!saved);
+  el('desk').hidden=false;el('night').hidden=true;
+  show('where','TỔNG ĐÀI  /  CUỘC GỌI NỘI BỘ');show('when','NGÀY 04  •  16:57');
+  screen('Nam “Bao Cơm”','ĐANG GỌI',
+    saved?'“Căng tin hôm nay có hai món. Trứng chiên… với trứng chiên lật mặt. Cậu ăn gì?”':'“Họ lôi cái chìa ra khỏi hộp cơm. Chỗ đó… tớ chỉ kể với mỗi cậu.”',
+    saved?'Nam cố nhịn cười. Có tiếng giày của sếp sau lưng bạn.':'Đầu dây bên kia im bặt. Tiếng giày của sếp mỗi lúc một gần.',
+    [['1',saved?'“Để tớ một suất. Tối gặp đâu?”':'“Ừ, tớ đã khai. Tớ xin lỗi.”',()=>reply(true)],
+     ['2','Gác máy trước khi sếp tới.',()=>reply(false)]]);
+}
+function reply(listen){
+  answered=listen;partner=saved&&answered;
+  screen(answered?'Nam “Bao Cơm”':'Tổng đài',answered?'NGHI NGỜ +5':'ĐÃ GÁC MÁY',
+    partner?'“Cửa kho cánh Tây nhé. Tớ dụ ông bảo vệ đi mua cơm. Chừng ba giây thôi. Ông ấy ăn nhanh lắm.”':
+    answered?'“Ừ. Phần cơm của cậu tớ vẫn để trên bàn. Còn tối nay… cậu tự đi nhé.”':
+    saved?'Bạn nghe được hai chữ “cửa kho” trước khi gác máy.':'Tiếng tút kéo dài. Sếp đi ngang rồi rẽ sang dãy bên.',
+    partner?'Sếp liếc số máy trên màn hình. Tối nay Nam sẽ giữ chân bảo vệ cho bạn.':
+    answered?'Sếp đã thấy bạn nghe máy. Nam để lại phần cơm, nhưng bạn phải tự qua chốt.':'Sếp không để ý. Tối nay bạn phải tự canh đèn pin ở cửa kho.',
+    [['Enter','Tới cánh Tây',guard]]);
+}
+function guard(){
+  show('where','CỬA KHO  /  CÁNH TÂY');show('when','ĐÊM 04  •  23:10');
+  el('desk').hidden=true;el('night').hidden=false;
+  screen('Lẻn qua cửa kho',partner?'ĐÃ HẸN NAM':'ĐI MỘT MÌNH',
+    partner?'“Anh ơi! Cơm sườn còn đúng một hộp!”':'Tiếng chìa khóa va vào nhau. Ánh đèn quét qua khe cửa.',
+    'Đợi tín hiệu “ĐI NGAY” rồi bấm qua cửa. Bạn có '+(partner?'3 giây nhờ Nam câu giờ.':'1,3 giây giữa hai lượt tuần tra.'),
+    [['Space','Qua cửa',cross]]);
+  start=performance.now();el('signal').hidden=false;tick();
+}
+function cycle(){
+  const windowMs=partner?3000:1300;
+  const phase=(performance.now()-start)%(2300+windowMs);
+  return {safe:phase>=2300,progress:phase>=2300?(phase-2300)/windowMs:phase/2300};
+}
+function tick(){
+  const {safe,progress}=cycle();
+  el('signal').classList.toggle('safe',safe);
+  show('caption',safe?'Cửa kho đã khuất tầm nhìn':'Bảo vệ đang soi cửa');
+  show('cue',safe?'ĐI NGAY':'CHỜ ĐÃ');
+  el('time').style.transform='scaleX('+(1-progress)+')';
+  el('beam').hidden=safe;
+  el('beam').style.transform='translateX('+(progress*60-30)+'%)';
+  frame=requestAnimationFrame(tick);
+}
+function cross(){
+  const ok=cycle().safe;el('beam').hidden=ok;
+  show('caption',ok?'Đã lọt vào kho':'Bị phát hiện');
+  screen(ok?'Qua chốt':'Đèn pin rọi trúng bạn',ok?'ĐÃ VÀO KHO':'QUÁ SỚM',
+    !ok?'“Đứng lại! Ai cho xuống đây giờ này?”':partner?'“Thế sườn đâu?” Nam lật miếng trứng trong hộp. “Chắc ở mặt bên kia.”':
+    answered?'Hộp cơm còn ấm. Trên nắp hộp, Nam đã gạch chữ “hai” và viết lại “một”.':'Trong kho chỉ còn tiếng quạt trần. Bạn khép cửa, cố không để chốt kêu.',
+    !ok?'Chờ chữ “ĐI NGAY” hiện lên rồi hãy qua cửa.':partner?'Cả hai cùng qua chốt. Sếp đã để ý cuộc gọi.':answered?'Bạn qua chốt một mình. Nam nhận lời xin lỗi nhưng vẫn giữ khoảng cách.':'Bạn qua chốt một mình. Sếp không biết về cuộc gọi.',
+    [['1',ok?'Thử lựa chọn khác ở căng tin':'Thử qua chốt lại',ok?()=>call(!saved):guard],
+     ['2','Nghe lại cuộc gọi',()=>call(saved)]]);
+}
+el('help').onclick=()=>call(true);el('tell').onclick=()=>call(false);
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  const key=e.key===' '?'Space':e.key;
+  const action=actions.find(a=>a[0]===key);
+  if(!action)return;
+  if((key==='Enter'||key==='Space')&&document.activeElement.matches('button:focus-visible')&&!el('actions').contains(document.activeElement))return;
+  e.preventDefault();
+  if(!e.repeat){action[2]();el('actions').firstChild.focus({preventScroll:true});}
+});
+call(true);
+</script>
+</html>

@@ -23,8 +23,6 @@ public class ObstacleSpawner : MonoBehaviour
 
     [Header("Kho Quái Xế Lạng Lách")]
     public GameObject recklessBikerPrefab;
-    public float spawnDistanceBehind = -40f;
-    public float bikerSpawnInterval = 8f; // Cứ đúng 8 giây sẽ xuất hiện hỗ trợ tạo kịch tính
 
     [Header("Cài đặt Cổng Biển Báo (V.I.P)")]
     public GameObject trafficSignGatePrefab;
@@ -35,7 +33,6 @@ public class ObstacleSpawner : MonoBehaviour
     [Header("Cài đặt Cốt lõi")]
     public Transform player;
 
-    // [ĐÃ SỬA]: Giảm từ 300f xuống 150f để xe không bị hố đen Parabol nuốt chửng
     public float spawnDistanceAhead = 150f;
 
     public int maxSpawnAttempts = 3;
@@ -48,7 +45,67 @@ public class ObstacleSpawner : MonoBehaviour
     private float leftTimer;
     private float rightTimer;
     private float specialTimer;
-    private float bikerTimer;
+    int itemTurn;
+    GameObject brick,pothole;
+    TrafficFleet fleet;
+    int oncoming=4,same=1;
+
+    void Awake()
+    {
+        fleet=Resources.Load<TrafficFleet>("TGV/TrafficFleet");
+        if(fleet && fleet.cars.Length>0)
+        {
+            startSpawnLeftAfter=Mathf.Min(4,startSpawnLeftAfter);
+            rightSpawnChance=Mathf.Max(61,rightSpawnChance);
+            leftSpawnInterval=Mathf.Min(1.84f,leftSpawnInterval);
+        }
+        foreach(var prefab in specialItems)
+        {
+            if(!prefab || !prefab.TryGetComponent<Obstacle>(out var item))continue;
+            if(item.type==ObstacleType.ItemPickup)brick=prefab;
+            if(item.type==ObstacleType.Pothole)pothole=prefab;
+        }
+    }
+    void DropItem()
+    {
+        if(!brick){SpawnVehicle(specialItems,0,4);return;}
+        bool hazard=pothole && itemTurn%3==2;
+        var prefab=hazard?pothole:brick;
+        int first=isReversed?0:2;
+        int lane=Random.Range(0,2);
+        for(int i=0;i<2;i++)
+        {
+            float x=laneCenters[first+(lane+i)%2];
+            float z=player.position.z+Mathf.Min(155,spawnDistanceAhead);
+            if(!IsPathClear(new Vector3(x,1,z)))continue;
+            var item=Instantiate(prefab,new Vector3(x,prefab.transform.position.y,z),prefab.transform.rotation);
+            Destroy(item,15f);
+            itemTurn++;
+            specialTimer=0;
+            return;
+        }
+        specialTimer=specialSpawnInterval-.4f;
+    }
+    public bool OpenRoad => gateInterval-gateTimer>5 && gateActiveTimer<=0 && transitionPauseTimer<=0;
+    public bool RoomForRamp => gateInterval-gateTimer>8 && gateActiveTimer<=0 && transitionPauseTimer<=0;
+    readonly Collider[] nearby=new Collider[64];
+
+    // No forced dodge into a truck already in the player's path. Check again while closing in.
+    public bool CanPass(float speed)
+    {
+        var halfway=Mathf.Max(speed*1.14f,36);
+        var center=player.position+new Vector3(0,1.4f,halfway);
+        int count=Physics.OverlapBoxNonAlloc(center,new Vector3(5.2f,1.2f,halfway),nearby,Quaternion.identity,~0,QueryTriggerInteraction.Collide);
+        for(int i=0;i<count;i++)
+        {
+            var hit=nearby[i];
+            if(hit.CompareTag("Obstacle") || hit.CompareTag("Ramp") || hit.CompareTag("Buff"))return false;
+            var obstacle=hit.GetComponentInParent<Obstacle>();
+            if(obstacle && obstacle.type!=ObstacleType.ItemPickup)return false;
+        }
+        return true;
+    }
+    bool giveWay => PursuitManager.instance && PursuitManager.instance.ReserveRoad;
 
     public bool isReversed = false;
     private float transitionPauseTimer = 0f;
@@ -65,13 +122,6 @@ public class ObstacleSpawner : MonoBehaviour
         if (gateActiveTimer > 0) gateActiveTimer -= Time.deltaTime;
         if (safeZoneTimer > 0) safeZoneTimer -= Time.deltaTime;
 
-        // Cộng dồn thời gian đẻ xe máy liên tục không ngừng nghỉ
-        if (globalTimer >= 15f)
-        {
-            bikerTimer += Time.deltaTime;
-        }
-        // ----------------------------------------------------------------------
-
         // Kiểm tra xem có đang trong thời gian chuẩn bị đẻ Cổng không
         bool isGapTime = (gateInterval - gateTimer) <= gapDuration;
 
@@ -82,18 +132,14 @@ public class ObstacleSpawner : MonoBehaviour
             gateActiveTimer = gateLifeTime;
         }
 
-        // HỆ THỐNG GỌI QUÁI XẾ LẠNG LÁCH (Được đưa lên TRƯỚC lệnh return chặn đường)
-        if (bikerTimer >= bikerSpawnInterval)
-        {
-            int currentSamedirMinLane = isReversed ? 0 : 2;
-            int currentSamedirMaxLane = isReversed ? 2 : 4;
-
-            SpawnRecklessBiker(currentSamedirMinLane, currentSamedirMaxLane);
-            bikerTimer = 0f; // Khởi động lại đồng hồ đếm ngược ngay lập tức
-        }
-
         // Các lệnh return chặn đường bây giờ chỉ có tác dụng với xe lưu thông thông thường
+        specialTimer += Time.deltaTime;
         if (isGapTime || transitionPauseTimer > 0) return;
+        bool afterGate=gateActiveTimer<=0 || gateActiveTimer<gateLifeTime-9;
+        bool rampAhead=PursuitManager.instance && PursuitManager.instance.HasRamp;
+        if ((!PursuitManager.instance || !PursuitManager.instance.Boss) && specialTimer>=specialSpawnInterval && gateInterval-gateTimer>5 && afterGate && !rampAhead)
+            DropItem();
+        if(giveWay)return;
 
         int oncomingMinLane = isReversed ? 2 : 0;
         int oncomingMaxLane = isReversed ? 4 : 2;
@@ -125,38 +171,6 @@ public class ObstacleSpawner : MonoBehaviour
             rightTimer = 0f;
         }
 
-        // VẬT PHẨM ĐẶC BIỆT
-        specialTimer += Time.deltaTime;
-        if (specialTimer >= specialSpawnInterval)
-        {
-            SpawnVehicle(specialItems, 0, 4);
-            specialTimer = 0f;
-        }
-    }
-
-    void SpawnRecklessBiker(int minLane, int maxLane)
-    {
-        if (recklessBikerPrefab == null || player == null) return;
-
-        float laneLeftX = laneCenters[minLane];
-        float laneRightX = laneCenters[maxLane - 1];
-        Vector3 spawnPos = new Vector3((laneLeftX + laneRightX) / 2f, 1f, player.position.z + spawnDistanceBehind);
-
-        // KIỂM TRA CHỐNG CHẾT YỂU: Nếu tại điểm xuất phát đang bị kẹt xe tải, dịch lùi xe máy ra sau thêm 15 mét nữa
-        if (!IsPathClearForBiker(spawnPos))
-        {
-            spawnPos.z -= 15f;
-        }
-
-        GameObject bikerObj = Instantiate(recklessBikerPrefab, spawnPos, recklessBikerPrefab.transform.rotation);
-
-        RecklessBiker bikerScript = bikerObj.GetComponent<RecklessBiker>();
-        if (bikerScript != null)
-        {
-            bikerScript.SetupLanes(laneLeftX, laneRightX);
-        }
-
-        Destroy(bikerObj, 40f);
     }
 
     void SpawnVehicle(GameObject[] prefabArray, int minLane, int maxLane)
@@ -168,8 +182,14 @@ public class ObstacleSpawner : MonoBehaviour
             float randomLaneX = laneCenters[Random.Range(minLane, maxLane)];
             Vector3 checkPos = new Vector3(randomLaneX, 1f, player.position.z + spawnDistanceAhead);
 
-            if (IsPathClear(checkPos))
+            if (prefabToSpawn && IsPathClear(checkPos))
             {
+                if(fleet && fleet.cars.Length>0 && prefabArray!=specialItems)
+                {
+                    bool approaching=prefabArray==leftVehicles;
+                    int idx=approaching?oncoming++:same++;
+                    if(idx%4!=3 && fleet.Spawn(idx-idx/4,randomLaneX,checkPos.z,approaching))break;
+                }
                 float spawnY = prefabToSpawn.transform.position.y;
                 Vector3 spawnPos = new Vector3(randomLaneX, spawnY, player.position.z + spawnDistanceAhead);
                 GameObject obj = Instantiate(prefabToSpawn, spawnPos, prefabToSpawn.transform.rotation);
@@ -242,13 +262,4 @@ public class ObstacleSpawner : MonoBehaviour
         return true;
     }
 
-    bool IsPathClearForBiker(Vector3 spawnPos)
-    {
-        Collider[] hits = Physics.OverlapBox(spawnPos, new Vector3(3f, 1f, 10f), Quaternion.identity);
-        foreach (Collider hit in hits)
-        {
-            if (hit.CompareTag("Obstacle")) return false;
-        }
-        return true;
-    }
 }

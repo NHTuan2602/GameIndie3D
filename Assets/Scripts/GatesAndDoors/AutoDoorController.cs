@@ -54,7 +54,7 @@ public class AutoDoorController : MonoBehaviour
         doorHinge.localRotation = Quaternion.Slerp(doorHinge.localRotation, targetRotation, Time.deltaTime * smoothSpeed);
 
         // Hỗ trợ dự phòng nếu cửa dùng Trigger Collider
-        if (isPlayerNear && Input.GetKeyDown(KeyCode.E) && playerCollider != null)
+        if (Time.timeScale > 0 && isPlayerNear && Input.GetKeyDown(KeyCode.E) && playerCollider != null)
         {
             Vector3 directionToDoor = (transform.position - playerCollider.transform.position).normalized;
             float lookAngle = Vector3.Dot(playerCollider.transform.forward, directionToDoor);

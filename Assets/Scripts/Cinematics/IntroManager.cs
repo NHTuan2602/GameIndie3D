@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using static GameLanguage;
 using TMPro;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement; // Bắt buộc phải có để chuyển cảnh
@@ -30,6 +31,11 @@ public class IntroManager : MonoBehaviour
     {
         // Khởi tạo trạng thái ban đầu chuẩn chỉnh
         namePanel.SetActive(true);
+        SettingsMenu.Set(submitButton,V("Bắt đầu ca làm","Start shift","Comenzar turno"));
+        if(nameInputField.placeholder is TMP_Text placeholder)
+            placeholder.text=V("Nhập tên của bạn","Enter your name","Escribe tu nombre");
+        foreach(var label in namePanel.GetComponentsInChildren<TMP_Text>(true))
+            if(label.text.Trim()=="Nhập tên nhân vật")label.text=V("Tên nhân vật","Your name","Tu nombre");
         if (supermarketBg != null) supermarketBg.SetActive(false);
 
         if (namePanelCanvasGroup != null)
@@ -43,7 +49,7 @@ public class IntroManager : MonoBehaviour
         Cursor.visible = true;
 
         // Khóa chân nhân vật không cho đi bậy lúc đang ở Menu
-        PlayerMovement player = FindObjectOfType<PlayerMovement>();
+        PlayerMovement player = FindFirstObjectByType<PlayerMovement>();
         if (player != null)
         {
             player.canWalk = false;
@@ -87,7 +93,16 @@ public class IntroManager : MonoBehaviour
         Debug.Log("Đã lưu hồ sơ nhân viên: " + playerName);
 
         // Tiến hành hiệu ứng làm mờ và kích hoạt cốt truyện
-        StartCoroutine(FadeOutAndStartGame());
+        submitButton.interactable = false;
+        nameInputField.interactable = false;
+        SurvivalUI.Show(nameInputField.textComponent.font, V("BỆNH VIỆN    /    05:10","HOSPITAL    /    05:10","HOSPITAL    /    05:10"), V("Trước ca làm","Before work","Antes del turno"),
+            V("Mẹ nắm lấy tay bạn. Cốc nước đầu giường đã cạn. Dưới chiếc gối, một tờ giấy gấp tư lộ ra góc đỏ.","Mum squeezes your hand. Her glass is empty. A folded sheet with a red corner peeks out from under her pillow.","Mamá te aprieta la mano. El vaso está vacío. Bajo su almohada asoma la esquina roja de un papel doblado."),
+            V("Rót nước và đỡ mẹ ngồi dậy","Pour her a glass and help her sit up","Servirle agua y ayudarla a sentarse"), () =>
+            {
+                SurvivalUI.Show(nameInputField.textComponent.font, V("PHÒNG 306    /    GIẤY BÁO TẠM ỨNG","ROOM 306    /    DEPOSIT NOTICE","HABITACIÓN 306    /    ANTICIPO"), V("Hạn nộp vào sáng mai","Due tomorrow morning","Vence mañana por la mañana"),
+                    V("Mẹ uống một ngụm nhỏ. “Con ăn sáng chưa?” Bạn gấp hóa đơn lại, nhét vào túi áo cùng hai tờ tiền lẻ. Quản lý siêu thị vừa nhắn hỏi ai nhận thêm ca.","Mum sips the water. “Have you eaten?” You put the bill in your pocket beside two small notes. The store needs someone for an extra shift.","Mamá da un sorbo. «¿Has desayunado?» Guardas la factura con los dos billetes que te quedan. La tienda necesita a alguien para otro turno."),
+                    V("Đắp chăn cho mẹ rồi đi làm","Tuck her in and go to work","Arroparla e ir a trabajar"), () => StartCoroutine(FadeOutAndStartGame()));
+            });
     }
 
     IEnumerator FadeOutAndStartGame()
@@ -131,7 +146,7 @@ public class IntroManager : MonoBehaviour
         if (DialogueManager.instance != null)
         {
             // Truyền kịch bản vào và dặn DialogueManager: "Đọc xong thì tự gọi hàm ChuyenCanhSieuThi giùm tôi!"
-            DialogueManager.instance.StartDialogue(introLines, ChuyenCanhSieuThi);
+            DialogueManager.instance.StartDialogue(StoryText.Intro(introLines), ChuyenCanhSieuThi);
         }
         else
         {
