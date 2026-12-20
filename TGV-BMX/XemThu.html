@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tam Giác Vàng · Từ chuyến xe đêm đến đường về</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b141c;color:#fff2d3;font:16px/1.45 system-ui,sans-serif}
+main{width:min(1200px,95%,146vh);margin:0 auto;padding:18px 0}
+header,footer,nav{display:flex;align-items:center;gap:12px}
+header{border-left:5px solid #f7b942;padding-left:12px;text-transform:uppercase;font-weight:800;letter-spacing:1px}
+small{color:#66e8c9;font:700 13px monospace;margin-left:auto}
+figure{background:black;margin:15px 0 10px;border:1px solid #35505a}
+#screen{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;image-rendering:pixelated}
+h1{font-size:clamp(17px,2.1vw,26px);margin:0}
+p{margin:3px 0;color:#bbd1d2;font-size:15px}
+button{background:#17303c;color:inherit;border:1px solid #395664;padding:6px 13px;font:bold 19px monospace;cursor:pointer}
+button:hover,button:focus-visible{border-color:#66e8c9}
+footer>div{flex:1}
+nav{overflow-x:auto;gap:8px;padding:10px 0;scrollbar-color:#37545d #0d1e27}
+nav button{padding:2px;flex:none;width:109px;border:2px solid transparent;background:#10232a}
+nav img{width:100%;display:block;aspect-ratio:16/9}
+nav [aria-current=true]{border-color:#ffb835}
+@media(max-width:560px){footer{align-items:flex-start;gap:6px}button{padding:6px}small{font-size:10px}header{font-size:12px}p{font-size:13px}}
+</style>
+<main>
+<header>Tam Giác Vàng <small>WINDOWS 64-BIT   /   1280 × 720</small></header>
+<figure><a id="full" target="_blank" rel="noopener"><img id="screen"></a></figure>
+<footer><div aria-live="polite"><h1 id="title"></h1><p id="note"></p></div>
+<button hidden id="compare" style="font:700 14px system-ui">Xem bản cũ</button><small id="index"></small><button id="prev" aria-label="Ảnh trước">←</button><button id="next" aria-label="Ảnh sau">→</button></footer>
+<nav aria-label="Chọn khung hình"></nav>
+<p>Ảnh từ bản Windows. Nhấn ← hoặc → để đổi ảnh. Bấm vào ảnh lớn để mở ở kích thước gốc. Hai ảnh cuối tiết lộ đoạn kết.</p>
+</main>
+<script>
+const shots=[
+ [
+  "Anh/01-Aisle",
+  "Chuyến xe đêm",
+  "Dãy phố chạy dọc hai bên cửa kính khi xe rời bến."
+ ],
+ [
+  "Anh/02-Seat",
+  "Ghế bên cạnh",
+  "Người đi cùng đã ngồi trong xe, bên trái người chơi."
+ ],
+ [
+  "Anh/03-Drink",
+  "Chai nước",
+  "Bấm E để uống. Cảnh tiếp theo diễn ra ngay tại ghế."
+ ],
+ [
+  "Anh/04-Call",
+  "Cuộc gọi",
+  "Góc nhìn chao đảo khi thuốc bắt đầu ngấm."
+ ],
+ [
+  "Anh/05-West",
+  "Cánh Tây",
+  "Bấm G ở sảnh để vào khu tổng đài, kho hồ sơ và phòng điện."
+ ],
+ [
+  "Anh/06-Note",
+  "Sổ trực",
+  "Đến gần dấu chấm than và bấm G để đọc manh mối. Tránh tầm mắt bảo vệ."
+ ],
+ [
+  "Anh/07-Tie",
+  "Đêm thứ năm",
+  "Buộc dây vào lan can sân thượng bằng phím E."
+ ],
+ [
+  "Anh/08-Rope",
+  "Đu dây xuống sân",
+  "Hai tay bám dây khi hạ xuống phía trong hàng rào."
+ ],
+ [
+  "Anh/08b-Climb",
+  "Kéo người lên rào",
+  "Tay đặt trên dây khi nhân vật trèo lên."
+ ],
+ [
+  "Anh/08c-Fence",
+  "Vượt rào",
+  "Mắt vượt qua mép rào trước khi nhân vật nhảy xuống bãi xe."
+ ],
+ [
+  "Anh/09-BMX",
+  "Chiếc BMX trong bãi xe",
+  "Chạy qua sân, vượt tường và tìm xe đạp đỏ."
+ ],
+ [
+  "Anh/10-Order",
+  "“Nó lấy xe rồi!”",
+  "Ông trùm chạy tới sau người chơi rồi ra hiệu cho hai đàn em đuổi theo."
+ ],
+ [
+  "Anh/11-Chain",
+  "Cắt xích",
+  "Bấm E trong 3,5 giây. Nếu bị bắt, thử lại từ chân tường."
+ ],
+ [
+  "Anh/11b-Lock",
+  "Cúi xuống mở khóa",
+  "Sau khi bấm E, nhân vật cúi về phía xích rồi đứng lên để lấy xe."
+ ],
+ [
+  "Anh/12-Bike",
+  "Đường phố hai chiều",
+  "Nhắm giữa dốc để tăng tốc. Giữ khoảng trống với cả xe cùng chiều lẫn ngược chiều."
+ ],
+ [
+  "Anh/13-Warning",
+  "EX phía sau",
+  "Còi, dấu chấm than và gương bên trái báo xe lao tới. Đổi làn trong 1,8 giây."
+ ],
+ [
+  "Anh/14-Wheelie",
+  "Hụt rồi em!",
+  "Chờ xe bốc đầu vượt lên rồi đánh lái trở lại."
+ ],
+ [
+  "Anh/15-Cut",
+  "Tạt đầu",
+  "Nhấn phím né khi thời gian chậm lại. Trong pha này là D."
+ ],
+ [
+  "Anh/16-Hook",
+  "Móc sườn",
+  "Đối thủ áp sát từ bên phải. Nhấn A để lách sang trái."
+ ],
+ [
+  "Anh/17-Throw",
+  "Nhặt gạch, lên chuỗi",
+  "Gạch tự ném khi nhặt. Góc trên bên phải ghi ba lượt hạ gần nhất."
+ ],
+ [
+  "Anh/18-Gate",
+  "Qua cổng",
+  "Hạ đủ 10 xe để đi tiếp tới đoạn kết."
+ ],
+ [
+  "Anh/19-End",
+  "Đường về",
+  "Lượt xem tự động trở lại menu sau cảnh cuối."
+ ]
+];
+const el=id=>document.getElementById(id), nav=document.querySelector("nav");
+let pos=0,old=false;
+const comparison=el("compare");
+comparison.onclick=()=>{
+ old=!old;
+ el("screen").src=el("full").href=old?"BMX-Truoc.png":shots[pos][0]+".png";
+ comparison.textContent=old?"Xem bản mới":"Xem bản cũ";
+ el("note").textContent=old?"Bản trước có xe dài 4,6 m, ghi đông cao hơn mắt.":"BMX dài 1,57 m, cao 1,08 m. Nhân vật đứng nhìn xuống trước khi cắt xích.";
+};
+
+shots.forEach(([file,name],i)=>{
+ const b=document.createElement("button"),icon=new Image();
+ icon.src=file+".png";icon.alt=name;b.title=name;b.append(icon);b.onclick=()=>show(i);nav.append(b);
+});
+function show(i){
+ pos=(i+shots.length)%shots.length;
+ const [file,title,note]=shots[pos];
+ el("screen").src=el("full").href=file+".png";
+ el("screen").alt=el("title").textContent=title;
+ old=false;
+ comparison.hidden=!file.endsWith("11-Chain");
+ comparison.textContent="Xem bản cũ";
+ el("note").textContent=comparison.hidden ? note : "BMX dài 1,57 m, cao 1,08 m. Nhân vật đứng nhìn xuống trước khi cắt xích.";
+ el("index").textContent=(pos+1).toString().padStart(2,"0")+" / "+shots.length;
+ [...nav.children].forEach((b,k)=>b.setAttribute("aria-current",k===pos));
+ nav.children[pos].scrollIntoView({block:"nearest",inline:"nearest"});
+}
+el("prev").onclick=()=>show(pos-1);
+el("next").onclick=()=>show(pos+1);
+document.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();show(pos+(e.key==="ArrowLeft"?-1:1))}});
+show(12);
+</script>
+</html>
